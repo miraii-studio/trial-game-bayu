@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoboCraft Lab: Pabrik Logika Matematika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   RoboCraft Lab: Pabrik Logika Matematika
+   Token warna: cyan = tempat memasang, kuning = komponen anak,
+   ungu = panduan Bip-Bot, hijau/merah = hasil mesin.
+   ========================================================= */
+:root{
+  --sky:#38BDF8;--sky-d:#0284C7;--sky-dd:#0369A1;--sky-l:#E0F2FE;--sky-b:#BAE6FD;
+  --cyan:#22D3EE;--cyan-d:#0891B2;--cyan-l:#CFFAFE;
+  --pur:#A78BFA;--pur-d:#7C3AED;--pur-dd:#6D28D9;--pur-l:#EDE9FE;--pur-b:#DDD6FE;
+  --yel:#FACC15;--yel-d:#CA8A04;--yel-l:#FEF9C3;
+  --grn:#22C55E;--grn-d:#15803D;--grn-l:#DCFCE7;
+  --red:#F87171;--red-d:#DC2626;--red-l:#FEE2E2;
+  --ink:#1E3A5F;--ink2:#3B5578;--ink3:#64748B;
+  --fh:'Fredoka','Nunito','Varela Round','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+  --fb:'Nunito','Fredoka','Varela Round','Arial Rounded MT Bold','Trebuchet MS',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--fb);color:var(--ink);background:#DCEFFD;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+b,strong{font-weight:800}
+.ic{width:1.15em;height:1.15em;flex-shrink:0;display:inline-block;vertical-align:-.2em}
+.bat-y{--bf:#FDE047;--bc:#CA8A04;--bz:#EA580C}
+.bat-b{--bf:#7DD3FC;--bc:#0284C7;--bz:#FFFFFF}
+.bat-g{--bf:#86EFAC;--bc:#15803D;--bz:#FFFFFF}
+svg.bat,svg.boltico,svg.gearico,svg.zapico{display:inline-block;flex-shrink:0;overflow:visible}
+:focus{outline:none}
+:focus-visible{outline:4px solid var(--pur);outline-offset:3px}
+#defs{position:absolute;width:0;height:0;overflow:hidden}
+#viewport{position:fixed;inset:0;overflow:hidden;background:radial-gradient(1100px 600px at 12% 0%,#F7FCFF 0%,rgba(247,252,255,0) 60%),linear-gradient(160deg,#D6EDFF 0%,#E6E7FF 60%,#F0E4FF 100%)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%);transform-origin:50% 50%;overflow:hidden;border-radius:10px;
+  background-color:#EEF6FF;
+  background-image:linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px),radial-gradient(900px 520px at 88% 6%,rgba(167,139,250,.2),transparent 62%),radial-gradient(820px 520px at 0% 100%,rgba(34,211,238,.18),transparent 62%),linear-gradient(170deg,#EAF7FF 0%,#F1F0FF 55%,#F8F0FF 100%);
+  background-size:40px 40px,40px 40px,auto,auto,auto;
+  box-shadow:0 0 0 1px rgba(125,211,252,.35),0 24px 60px rgba(30,58,95,.18)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex;animation:scrIn .4s ease both}
+@keyframes scrIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .45s}
+
+/* ========== TOMBOL ========== */
+.btn{--c:#0EA5E9;--cd:#0369A1;font-family:var(--fh);font-weight:600;font-size:19px;line-height:1;border:0;cursor:pointer;border-radius:16px;padding:13px 20px;color:#fff;background:var(--c);box-shadow:0 5px 0 var(--cd),0 9px 18px rgba(30,58,95,.16);display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .08s,box-shadow .08s,filter .15s;white-space:nowrap;position:relative}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--cd),0 3px 8px rgba(30,58,95,.16)}
+.btn:disabled{--c:#CBD5E1;--cd:#94A3B8;color:#F1F5F9;cursor:not-allowed;filter:none;transform:none}
+.btn.yellow{--c:#FACC15;--cd:#CA8A04;color:#5B3A00}
+.btn.green{--c:#22C55E;--cd:#15803D}
+.btn.purple{--c:#8B5CF6;--cd:#6D28D9}
+.btn.ghost{--c:#FFFFFF;--cd:#BAE6FD;color:var(--ink);border:2.5px solid #BAE6FD;box-shadow:0 4px 0 var(--cd),0 6px 14px rgba(30,58,95,.08)}
+.btn.ghost:disabled{--c:#F8FAFC;--cd:#E2E8F0;color:#94A3B8;border-color:#E2E8F0}
+.btn.small{font-size:16px;padding:9px 14px;border-radius:13px}
+.btn.big{font-size:22px;padding:16px 26px;border-radius:20px}
+.btn.pulse{animation:btnPulse 1.5s ease-in-out infinite}
+@keyframes btnPulse{0%,100%{box-shadow:0 5px 0 var(--cd),0 0 0 0 rgba(34,197,94,.5)}50%{box-shadow:0 5px 0 var(--cd),0 0 0 12px rgba(34,197,94,0)}}
+
+/* ========== BAR ATAS & SUARA ========== */
+.topbar{flex:0 0 66px;height:66px;display:flex;align-items:center;gap:14px;padding:0 144px 0 18px;background:rgba(255,255,255,.84);border-bottom:3px solid #D5ECFB;position:relative;z-index:3}
+.tb-title{display:flex;flex-direction:column;line-height:1.15}
+.tb-title b{font:600 21px var(--fh);color:var(--ink)}
+.tb-title small{font:700 14px var(--fb);color:var(--pur-d)}
+.spacer{flex:1}
+#sound-btn{position:absolute;top:11px;right:14px;z-index:300;height:44px;padding:0 13px;border-radius:15px;border:2.5px solid #BAE6FD;background:#fff;color:var(--sky-d);cursor:pointer;display:flex;align-items:center;gap:7px;font:600 15px var(--fh);box-shadow:0 4px 0 #BAE6FD}
+#sound-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #BAE6FD}
+#sound-btn.off{color:#94A3B8}
+#sound-btn .ic{width:24px;height:24px}
+
+/* ========== GELEMBUNG BICARA & BIP-BOT ========== */
+.bubble{position:relative;background:#fff;border:3px solid #DDD6FE;border-radius:22px;padding:13px 17px;font-size:18px;line-height:1.42;font-weight:700;color:var(--ink);box-shadow:0 6px 0 rgba(221,214,254,.7)}
+.bubble b{color:var(--pur-dd)}
+.bubble.pop{animation:bubPop .35s ease}
+@keyframes bubPop{0%{transform:scale(.97);opacity:.35}100%{transform:none;opacity:1}}
+.bubble.tail-left::before{content:'';position:absolute;left:-17px;top:30px;border-style:solid;border-width:11px 17px 11px 0;border-color:transparent #DDD6FE transparent transparent}
+.bubble.tail-left::after{content:'';position:absolute;left:-11px;top:33px;border-style:solid;border-width:8px 13px 8px 0;border-color:transparent #fff transparent transparent}
+.bubble.tail-right::before{content:'';position:absolute;right:-17px;top:42px;border-style:solid;border-width:11px 0 11px 17px;border-color:transparent transparent transparent #DDD6FE}
+.bubble.tail-right::after{content:'';position:absolute;right:-11px;top:45px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff}
+.bubble.tail-up::before{content:'';position:absolute;top:-17px;left:50%;margin-left:-11px;border-style:solid;border-width:0 11px 17px;border-color:transparent transparent #DDD6FE}
+.bubble.tail-up::after{content:'';position:absolute;top:-11px;left:50%;margin-left:-8px;border-style:solid;border-width:0 8px 13px;border-color:transparent transparent #fff}
+.bb{display:block;width:100%;height:100%;overflow:visible}
+.bb .mood{display:none}
+.bb[data-mood="neutral"] .m-neutral,.bb[data-mood="happy"] .m-happy,.bb[data-mood="think"] .m-think{display:inline}
+.bb .bb-float{animation:bbFloat 3.2s ease-in-out infinite}
+@keyframes bbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.bb[data-mood="happy"] .bb-float{animation:bbHop .6s ease-in-out infinite}
+@keyframes bbHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.bb .bb-shadow{transform-origin:100px 232px;animation:bbShadow 3.2s ease-in-out infinite}
+@keyframes bbShadow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.84)}}
+.bb .bb-bulb{animation:bulb 1.8s ease-in-out infinite}
+@keyframes bulb{0%,100%{fill:#FDE047}50%{fill:#FEF9C3}}
+.bb .bb-eyes{transform-origin:100px 80px;animation:blink 4.6s infinite}
+@keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.12)}}
+.bb .bb-jet{transform-origin:100px 216px;animation:jet .5s ease-in-out infinite alternate}
+@keyframes jet{from{transform:scale(.8);opacity:.5}to{transform:scale(1.1);opacity:.9}}
+.bb .bb-core{animation:core 1.6s ease-in-out infinite}
+@keyframes core{0%,100%{opacity:1}50%{opacity:.6}}
+.bb .bb-armL{transform-origin:54px 152px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.bb .bb-armR{transform-origin:146px 152px;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.bb[data-mood="happy"] .bb-armL{transform:rotate(125deg)}
+.bb[data-mood="happy"] .bb-armR{transform:rotate(-125deg)}
+.bb[data-mood="think"] .bb-armR{transform:rotate(-100deg)}
+.bb.wave[data-mood="neutral"] .bb-armR{animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-112deg)}50%{transform:rotate(-150deg)}}
+.bb .bb-head{transform-origin:100px 130px;transition:transform .4s}
+.bb[data-mood="think"] .bb-head{transform:rotate(-5deg)}
+.bb .bb-q{animation:qBob 1.4s ease-in-out infinite}
+@keyframes qBob{50%{transform:translateY(-5px)}}
+
+/* ========== BERANDA ========== */
+.home-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hb-pipes{position:absolute;left:0;top:0;width:100%;height:100%}
+.hb-gear{position:absolute;opacity:.55;animation:spin 18s linear infinite}
+.hb-gear.a{width:250px;height:250px;left:-90px;bottom:-80px;--gf:#CFFAFE;--gs:#67E8F9}
+.hb-gear.b{width:150px;height:150px;left:118px;bottom:-66px;--gf:#EDE9FE;--gs:#C4B5FD;animation-direction:reverse;animation-duration:11s}
+.hb-gear.c{width:210px;height:210px;right:-80px;top:300px;--gf:#FEF9C3;--gs:#FDE047;animation-duration:24s}
+.hb-spark{position:absolute;width:16px;height:16px;background:#FDE047;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.6s ease-in-out infinite}
+.hb-spark.s1{left:560px;top:70px}.hb-spark.s2{left:880px;top:40px;animation-delay:.8s;background:#A78BFA}.hb-spark.s3{left:640px;top:210px;animation-delay:1.5s;background:#22D3EE}
+@keyframes twinkle{0%,100%{transform:scale(.4) rotate(0);opacity:.3}50%{transform:scale(1) rotate(45deg);opacity:1}}
+.home-wrap{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:30px 40px 34px;gap:20px;min-height:0}
+.home-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:0 0 auto}
+.brand{display:flex;flex-direction:column;gap:8px;padding-left:6px}
+.brand-for{font:700 17px var(--fb);color:var(--ink2)}
+.brand h1{font:700 76px/0.92 var(--fh);color:var(--ink);letter-spacing:-.01em;text-shadow:5px 5px 0 #A5F3FC,9px 9px 0 #DDD6FE}
+.brand h2{font:600 30px var(--fh);color:var(--pur-dd);margin-top:6px}
+.flow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.flow-step{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid #BAE6FD;border-radius:14px;padding:6px 12px 6px 6px;font:600 16px var(--fh);color:var(--ink);white-space:nowrap}
+.flow-step i{width:28px;height:28px;border-radius:9px;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:15px}
+.flow-step:nth-child(1) i{background:#0EA5E9}.flow-step:nth-child(3) i{background:#8B5CF6}.flow-step:nth-child(5) i{background:#EAB308}
+.flow-arrow{color:#A78BFA;width:22px;height:22px}
+.hero-bot{display:flex;align-items:center;gap:18px;margin:16px 64px 0 0}
+.hero-bot .bubble{width:300px;font-size:18px}
+.hb-bot{width:190px;height:228px;flex:0 0 190px}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;min-height:0}
+.ccard{--a:#0EA5E9;--al:#E0F2FE;--ad:#0369A1;position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;border:3px solid var(--al);border-radius:28px;background:#fff;padding:0;cursor:pointer;overflow:hidden;box-shadow:0 8px 0 var(--al),0 18px 30px rgba(30,58,95,.1);transition:transform .2s,box-shadow .2s;font-family:var(--fb)}
+.ccard:hover{transform:translateY(-6px);box-shadow:0 14px 0 var(--al),0 24px 36px rgba(30,58,95,.14)}
+.ccard:active{transform:translateY(2px)}
+.ccard.k2{--a:#8B5CF6;--al:#EDE9FE;--ad:#6D28D9}
+.ccard.k3{--a:#EAB308;--al:#FEF3C7;--ad:#A16207}
+.cc-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+.cc-level{font:600 16px var(--fh);color:var(--ad);background:var(--al);border-radius:999px;padding:5px 13px}
+.cc-stars{display:flex;gap:2px;color:#E2E8F0}
+.cc-stars .ic{width:24px;height:24px}
+.cc-stars .on{color:#FACC15}
+.cc-art{flex:1 1 132px;min-height:132px;max-height:196px;display:flex;align-items:center;justify-content:center;margin:4px 14px 0;border-radius:20px;background:linear-gradient(180deg,var(--al),rgba(255,255,255,0))}
+.cc-body{padding:6px 22px 18px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.cc-meta{display:flex;gap:14px;font-size:15px;font-weight:800;color:var(--ink3);margin-top:2px}
+.cc-meta span{display:flex;align-items:center;gap:6px}
+.cc-meta svg{width:18px;height:18px;color:var(--a);--gf:var(--al);--gs:var(--a)}
+.cc-foot{margin-top:10px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.cc-meta span,.cc-go{white-space:nowrap}
+.cc-name{font:700 36px/1 var(--fh);color:var(--ink)}
+.cc-topics{display:flex;flex-direction:column;gap:5px}
+.cc-topics span{display:flex;align-items:center;gap:8px;font-size:16.5px;font-weight:800;color:var(--ink2)}
+.cc-topics .ic{color:var(--a);width:20px;height:20px}
+.cc-go{display:inline-flex;align-items:center;gap:8px;font:600 18px var(--fh);color:#fff;background:var(--a);padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 var(--ad)}
+.ccard.k3 .cc-go{color:#422006}
+
+/* ========== LAB BELAJAR ========== */
+.tabs{display:flex;gap:8px;margin-left:10px}
+.tab{display:flex;align-items:center;gap:8px;border:2.5px solid #C7D2FE;background:#fff;border-radius:14px;padding:5px 12px 5px 5px;font:600 16px var(--fh);color:#4338CA;cursor:pointer}
+.tab .tab-n{width:28px;height:28px;border-radius:9px;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:15px}
+.tab.on{background:#EEF2FF;border-color:#6366F1;box-shadow:0 3px 0 #C7D2FE}
+.tab.on .tab-n{background:#6366F1;color:#fff}
+.tab.ok .tab-n{background:#22C55E;color:#fff}
+.tab .tab-n .ic{width:17px;height:17px}
+.lab-main{flex:1;min-height:0;display:flex;gap:16px;padding:12px 18px 14px}
+.lab-guide{width:300px;flex:0 0 300px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.lab-bot{height:146px;display:flex;justify-content:center}
+.lab-bot .bb{width:122px;height:146px}
+.lab-guide .bubble{font-size:17px;line-height:1.4;min-height:104px}
+.tasks{margin-top:auto;background:#fff;border:3px solid #E9D5FF;border-radius:20px;padding:12px 14px}
+.tasks h4{font:600 18px var(--fh);color:var(--pur-dd);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.tasks ul{list-style:none}
+.tasks li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;font-weight:700;color:#475569;padding:5px 6px;border-radius:10px;line-height:1.3}
+.tasks li .chk{width:24px;height:24px;border-radius:8px;border:3px solid #C4B5FD;flex:0 0 24px;display:flex;align-items:center;justify-content:center;color:transparent;background:#fff}
+.tasks li .chk .ic{width:15px;height:15px}
+.tasks li.done{color:#15803D}
+.tasks li.done .chk{background:#22C55E;border-color:#16A34A;color:#fff}
+.tasks li.just{animation:taskJust .8s ease}
+@keyframes taskJust{0%{background:#BBF7D0;transform:scale(1)}40%{transform:scale(1.04)}100%{background:transparent;transform:none}}
+.lab-sim{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:26px;background:rgba(255,255,255,.93);border:3px solid #C7D2FE;box-shadow:0 8px 0 rgba(199,210,254,.55),0 14px 26px rgba(30,58,95,.08);overflow:hidden}
+.sim-head{flex:0 0 auto;display:flex;align-items:baseline;gap:12px;padding:11px 20px;background:linear-gradient(90deg,#EEF2FF,#E0F2FE);border-bottom:3px solid #E0E7FF}
+.sim-badge{font:600 14px var(--fh);color:#fff;background:#6366F1;border-radius:999px;padding:4px 11px;align-self:center}
+.sim-head h3{font:600 23px var(--fh)}
+.sim-sub{font-size:15px;font-weight:700;color:var(--ink3)}
+#lab-sim{flex:1;min-height:0;position:relative;overflow:hidden}
+.sim,.subsim{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.sim{height:100%;padding:12px 20px}
+.subsim{width:100%}
+.sim-row{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.sim-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.sim-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:3px dashed #E0E7FF;background:#FAFBFF;min-height:70px}
+.foot-prog{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink3);font-size:15px}
+.fp-dot{width:14px;height:14px;border-radius:50%;background:#E2E8F0;border:2px solid #CBD5E1}
+.fp-dot.cur{border-color:#6366F1;box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+.fp-dot.ok{background:#22C55E;border-color:#15803D}
+.foot-btns{display:flex;gap:10px;align-items:center}
+.lock-note{display:flex;gap:7px;align-items:center;font-size:15px;font-weight:800;color:var(--ink3);background:#F1F5F9;border-radius:12px;padding:8px 12px}
+.seg{display:inline-flex;background:#EEF2FF;border:3px solid #C7D2FE;border-radius:16px;padding:4px;gap:4px}
+.seg-btn{border:0;background:transparent;border-radius:12px;padding:8px 15px;font:600 17px var(--fh);color:#4338CA;cursor:pointer}
+.seg-btn.on{background:#fff;box-shadow:0 3px 0 #C7D2FE;color:var(--ink)}
+.seg-btn:disabled{opacity:.55;cursor:not-allowed}
+.stepper{display:inline-flex;align-items:center;gap:8px;background:#fff;border:3px solid #BAE6FD;border-radius:16px;padding:4px 6px 4px 14px}
+.st-label{font-weight:800;color:var(--ink2);font-size:15.5px;margin-right:4px}
+.st-btn{width:38px;height:38px;border-radius:12px;border:0;background:#E0F2FE;color:var(--sky-dd);font:700 24px var(--fh);cursor:pointer;box-shadow:0 3px 0 #BAE6FD;display:flex;align-items:center;justify-content:center}
+.st-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #BAE6FD}
+.st-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.st-val{min-width:36px;text-align:center;font:600 26px var(--fh)}
+.guess-area{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:18px;background:#F5F3FF;border:3px dashed #C4B5FD;animation:pop .3s both}
+.guess-area[hidden]{display:none}
+.g-q{font:600 19px var(--fh);color:var(--pur-dd);margin-right:4px}
+.g-chip{border:3px solid #C4B5FD;background:#fff;border-radius:16px;padding:5px 12px;display:flex;align-items:center;gap:8px;font:600 17px var(--fh);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 #DDD6FE}
+.g-chip:hover{border-color:#8B5CF6}
+.g-chip.num{font-size:26px;min-width:66px;justify-content:center}
+.g-chip.pair{padding:5px}
+.g-chip:disabled{opacity:.4;cursor:not-allowed}
+.tag{font:600 12px var(--fh);padding:1px 8px;border-radius:999px;color:#fff;display:inline-block;line-height:1.5}
+.tag.t0{background:#0EA5E9}.tag.t1{background:#8B5CF6}.tag.t2{background:#EAB308}
+.tag.ghost{background:#CBD5E1}
+.unit-box{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #E9D5FF;border-radius:16px;padding:6px 14px}
+.unit-lbl{font:600 15px var(--fh);color:var(--pur-d)}
+.unit-items{display:flex;align-items:center;gap:6px}
+.unit-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.unit-arrow{color:#A78BFA;font-weight:900}
+.lab-belt .belt{width:calc(100% + 40px)}
+.lab-row{display:flex;gap:8px;align-items:flex-end;min-height:104px;position:relative;z-index:2;padding:0 6px}
+.lb-cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 5px 2px;border-radius:14px 14px 0 0}
+.lb-cell.r0{background:rgba(224,242,254,.95)}.lb-cell.r1{background:rgba(243,232,255,.95)}
+.lb-item{width:66px;height:66px;border-radius:16px;background:#fff;border:3px solid #CBD5E1;display:flex;align-items:center;justify-content:center}
+.lb-item.ghost{border-style:dashed;border-color:#A5B4FC;color:#A5B4FC;font:700 28px var(--fh);background:rgba(255,255,255,.65)}
+.lb-cell.new .lb-item,.lb-cell.new .pc{animation:slideIn .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes slideIn{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.tenframe{display:grid;grid-template-columns:repeat(5,74px);grid-template-rows:repeat(2,90px);gap:10px;padding:14px;border-radius:22px;background:#F8FAFC;border:4px solid #CBD5E1}
+.tf-cell{position:relative;border-radius:16px;border:3px dashed #CBD5E1;background:#fff;display:flex;align-items:center;justify-content:center}
+.tf-cell.full{border-style:solid;border-color:#E2E8F0}
+.tf-cell.add{background:#FEFCE8;border-color:#FDE68A}
+.tf-cell.pop svg{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.tf-cell.gone svg{opacity:.28;transform:translateY(-10px)}
+.tf-cell.gone::after{content:'';position:absolute;inset:14px;background:linear-gradient(to top right,transparent calc(50% - 2.5px),#EF4444 calc(50% - 2.5px),#EF4444 calc(50% + 2.5px),transparent calc(50% + 2.5px)),linear-gradient(to top left,transparent calc(50% - 2.5px),#EF4444 calc(50% - 2.5px),#EF4444 calc(50% + 2.5px),transparent calc(50% + 2.5px))}
+.tf-cell .cnt{position:absolute;top:-11px;right:-11px;width:30px;height:30px;border-radius:50%;background:#8B5CF6;color:#fff;font:600 16px var(--fh);font-style:normal;display:none;align-items:center;justify-content:center;border:3px solid #fff}
+.tf-cell.counted .cnt{display:flex;animation:pop .3s both}
+.tf-cell.counted{border-color:#C4B5FD;background:#F5F3FF}
+.cnt-eq{display:flex;align-items:center;gap:14px;font:600 44px var(--fh)}
+.ce-n{min-width:62px;text-align:center;padding:2px 14px;border-radius:16px;background:#fff;border:3px solid #E2E8F0;line-height:1.2}
+.ce-n.blue{color:#0284C7;border-color:#7DD3FC}.ce-n.yel{color:#A16207;border-color:#FDE047}.ce-n.red{color:#DC2626;border-color:#FCA5A5}
+.ce-n.res{color:#A78BFA;border-style:dashed;border-color:#C4B5FD}
+.ce-n.res.show{color:#15803D;border-style:solid;border-color:#86EFAC;background:#F0FDF4;animation:pop .4s both}
+.ce-op{color:var(--pur-d)}
+.nl-card{width:100%;max-width:880px;background:#fff;border:3px solid #BAE6FD;border-radius:20px;padding:2px 8px}
+.nl-card .nl{width:100%;height:auto;display:block}
+.nl-belt{fill:#7C98CC;stroke:#4C68A0;stroke-width:3}
+.nl-tick{stroke:#94A3B8;stroke-width:2}
+.nl-tick.big{stroke:#64748B;stroke-width:3}
+.nl-lbl{font:600 13px var(--fh);fill:#94A3B8;text-anchor:middle}
+.nl-vis circle{fill:#22D3EE;stroke:#0891B2;stroke-width:2.5}
+.nl-vis.last circle{fill:#8B5CF6;stroke:#6D28D9}
+.nl-vis text{font:600 14px var(--fh);fill:#fff;text-anchor:middle}
+.nl-arc{fill:none;stroke:#8B5CF6;stroke-width:3;stroke-dasharray:6 5}
+.nl-arc-lbl{fill:#fff;stroke:#8B5CF6;stroke-width:2.5}
+.nl-arc-txt{font:600 14px var(--fh);fill:#6D28D9;text-anchor:middle}
+.seq-chips{display:flex;align-items:center;gap:6px;min-height:46px}
+.sq-chip{min-width:50px;height:42px;padding:0 10px;border-radius:12px;background:#fff;border:3px solid #38BDF8;font:600 22px var(--fh);display:flex;align-items:center;justify-content:center}
+.sq-chip.next{border-style:dashed;color:#06B6D4;background:#ECFEFF}
+.sq-step{font:600 14px var(--fh);color:var(--pur-d)}
+.sq-more{font:600 22px var(--fh);color:var(--ink3)}
+.challenge{font-size:17px;font-weight:800;color:var(--ink2);background:#fff;border:3px solid #BAE6FD;border-radius:16px;padding:8px 14px}
+.bal-eq{display:flex;align-items:center;gap:10px;font:600 30px var(--fh)}
+.be-n{min-width:52px;text-align:center;background:#fff;border:3px solid #E2E8F0;border-radius:14px;padding:0 10px}
+.be-n.hl{border-color:#C4B5FD;color:var(--pur-dd);background:#F5F3FF}
+.be-op{color:var(--pur-d)}
+.be-st{font:800 18px var(--fb);color:var(--ink3);margin-left:6px}
+.be-st .ok{color:#15803D;font:600 22px var(--fh)}
+.pair-info{display:flex;flex-direction:column;gap:4px;background:#fff;border:3px solid #E9D5FF;border-radius:16px;padding:8px 14px;min-width:560px}
+.pi-row{display:flex;align-items:center;gap:10px;min-height:32px}
+.pi-lbl{font:600 15px var(--fh);color:var(--pur-d);width:100px;flex:0 0 100px}
+.pi-val{display:flex;align-items:center;gap:6px;font:600 20px var(--fh)}
+.pi-val em{font:700 15px var(--fb);color:var(--ink3)}
+.pi-ar{font:600 13px var(--fh);font-style:normal;color:#A78BFA}
+.box-row{display:flex;gap:16px;align-items:flex-start;justify-content:center;min-height:156px}
+.pbox{display:flex;flex-direction:column;align-items:center;border-radius:16px;background:#ECFEFF;border:3px solid #22D3EE;overflow:hidden;box-shadow:inset 0 -5px 0 rgba(34,211,238,.22);transition:transform .25s,box-shadow .25s,border-color .25s}
+.pbox-lid{width:100%;text-align:center;background:#22D3EE;color:#fff;font:600 14px var(--fh);padding:3px 8px}
+.pbox-in{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 10px;max-width:150px}
+.pbox.lab{min-width:122px}
+.pbox.lit{border-color:#8B5CF6;box-shadow:0 0 0 5px rgba(139,92,246,.2);transform:translateY(-4px)}
+.pbox.lit .pbox-lid{background:#8B5CF6}
+.pbox-run{min-height:32px;width:100%;font:600 17px var(--fh);color:var(--pur-dd);padding:4px 8px;text-align:center;background:#fff}
+.mult-eq{display:flex;align-items:center;gap:12px;font:600 32px var(--fh);flex-wrap:wrap;justify-content:center}
+.me-a{color:var(--pur-dd);background:#F5F3FF;border:3px solid #C4B5FD;border-radius:14px;padding:0 12px}
+.me-b{color:var(--sky-dd)}
+.me-c{min-width:60px;text-align:center;border:3px dashed #C4B5FD;border-radius:14px;padding:0 12px;color:#A78BFA}
+.me-c.show{border-style:solid;border-color:#86EFAC;background:#F0FDF4;color:#15803D;animation:pop .4s both}
+.me-op{color:var(--pur-d)}
+
+/* ========== MISI PABRIK ========== */
+.prog{display:flex;align-items:center;gap:8px}
+.pdot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 16px var(--fh);background:#fff;border:3px solid #CBD5E1;color:#94A3B8}
+.pdot.cur{border-color:#22D3EE;color:var(--cyan-d);box-shadow:0 0 0 5px rgba(34,211,238,.22)}
+.pdot.ok{background:#22C55E;border-color:#15803D;color:#fff}
+.pdot.bad{background:#F87171;border-color:#DC2626;color:#fff}
+.pdot .ic{width:19px;height:19px}
+.prog-txt{font:600 17px var(--fh);color:var(--ink2);margin-right:4px}
+.score-chip{display:flex;align-items:center;gap:8px;background:#FEF9C3;border:3px solid #FDE047;border-radius:14px;padding:4px 14px;font:600 16px var(--fh);color:#854D0E;margin-left:8px}
+.score-chip .ic{color:#EAB308;width:22px;height:22px}
+.score-chip b{font:600 24px var(--fh);display:inline-block;min-width:34px;text-align:center}
+.score-chip.bump b{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.5);color:#15803D}}
+.q-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 18px 14px}
+.q-guide{flex:0 0 auto;display:flex;align-items:stretch;gap:16px}
+.q-bot{width:100px;height:120px;flex:0 0 100px;align-self:flex-end}
+.q-bubble{flex:1;padding:11px 18px}
+.q-title{font:600 22px var(--fh);color:var(--pur-dd);margin-bottom:2px}
+.q-text{font-size:19px;font-weight:800;line-height:1.38;color:var(--ink)}
+.q-hint{margin-top:6px;font-size:15.5px;font-weight:700;color:var(--ink3)}
+.q-hint:empty{display:none}
+.q-hint b{color:var(--cyan-d)}
+.machine{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;border-radius:26px;background:linear-gradient(180deg,#FFFFFF 0%,#F2FAFF 100%);border:3px solid #7DD3FC;box-shadow:inset 0 -7px 0 rgba(186,230,253,.55),0 10px 24px rgba(30,58,95,.1);overflow:hidden}
+.m-top{flex:0 0 40px;display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(90deg,#E0F2FE,#EDE9FE);border-bottom:3px solid #BAE6FD;position:relative;z-index:2}
+.leds{display:flex;gap:6px}
+.leds i{width:11px;height:11px;border-radius:50%;background:#FDE047;box-shadow:0 0 8px #FDE047;animation:led 1.2s ease-in-out infinite}
+.leds i:nth-child(2){background:#22D3EE;box-shadow:0 0 8px #22D3EE;animation-delay:.2s}
+.leds i:nth-child(3){background:#A78BFA;box-shadow:0 0 8px #A78BFA;animation-delay:.4s}
+@keyframes led{50%{opacity:.35}}
+.machine.ok .leds i{background:#22C55E;box-shadow:0 0 10px #22C55E}
+.machine.err .leds i{background:#F87171;box-shadow:0 0 10px #F87171;animation:none}
+.m-name{font:600 17px var(--fh);color:var(--ink2)}
+.m-status{margin-left:auto;font:600 15px var(--fh);color:var(--ink3);padding:3px 13px;border-radius:999px;background:#fff;border:2px solid #BAE6FD}
+.machine.ok .m-status{background:#DCFCE7;border-color:#86EFAC;color:#15803D}
+.machine.err .m-status{background:#FEE2E2;border-color:#FCA5A5;color:#B91C1C}
+.m-body{flex:1;min-height:0;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px 26px}
+.m-gear{position:absolute;z-index:0;opacity:.4;--gf:#BAE6FD;--gs:#7DD3FC}
+.m-gear.g1{left:-36px;bottom:-36px;width:124px;height:124px;animation:spin 16s linear infinite}
+.m-gear.g2{right:-28px;bottom:-28px;width:92px;height:92px;--gf:#DDD6FE;--gs:#C4B5FD;animation:spin 11s linear infinite reverse}
+.machine.run .m-gear{animation-duration:1.3s;opacity:.7}
+.machine.testing::after{content:'';position:absolute;left:0;right:0;top:40px;bottom:0;background:linear-gradient(90deg,transparent,rgba(34,211,238,.28),transparent);animation:scan .65s linear;z-index:3;pointer-events:none}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.m-hint{font-size:15.5px;font-weight:800;color:var(--ink3)}
+.m-hint b{color:var(--pur-dd)}
+.beltline{position:relative;display:flex;flex-direction:column;align-items:center}
+.belt{position:relative;height:26px;border-radius:13px;margin-top:-3px;width:calc(100% + 70px);background-image:linear-gradient(-45deg,#7C98CC 25%,#6A86BC 25%,#6A86BC 50%,#7C98CC 50%,#7C98CC 75%,#6A86BC 75%);background-size:30px 30px;border:3px solid #4C68A0;animation:belt 1.4s linear infinite;box-shadow:inset 0 3px 0 rgba(255,255,255,.25),0 6px 10px rgba(30,58,95,.15)}
+@keyframes belt{to{background-position:30px 0}}
+.machine.run .belt{animation-duration:.3s}
+.roller{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:radial-gradient(circle,#F1F5F9 0 28%,#94A3B8 30% 58%,#64748B 60%);border:3px solid #4C68A0}
+.roller.l{left:-18px}.roller.r{right:-18px}
+.machine.run .roller{animation:spin .5s linear infinite}
+.bp-row{display:flex;gap:14px;align-items:flex-end;position:relative;z-index:2;padding:0 8px}
+.bp-cell,.pp-cell{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bp-pos{font:600 14px var(--fh);color:var(--ink3);background:#EEF2FF;border-radius:999px;padding:0 10px}
+.bp-item{width:92px;height:92px;border-radius:20px;background:#fff;border:3.5px solid #CBD5E1;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(203,213,225,.45)}
+.machine.ok .bp-item,.machine.ok .numbat,.machine.ok .pp-cell>.pc{animation:hopWave .55s ease both;animation-delay:var(--d,0s)}
+@keyframes hopWave{40%{transform:translateY(-14px)}}
+.np-arcs{position:relative;z-index:2;height:64px}
+.np-row{display:flex;align-items:flex-end;position:relative;z-index:2}
+.np-cell{width:80px;display:flex;justify-content:center}
+.pp-row{gap:20px;padding:0 8px}
+.numbat,.pc-num{position:relative;width:80px;height:96px;border-radius:18px;display:flex;align-items:center;justify-content:center;font:600 38px var(--fh)}
+.numbat::before,.pc-num::before{content:'';position:absolute;top:-11px;left:50%;width:30px;height:12px;margin-left:-15px;border-radius:6px 6px 2px 2px}
+.numbat::after,.pc-num::after{content:'';position:absolute;left:6px;top:10px;width:5px;height:30px;border-radius:3px;background:rgba(255,255,255,.7)}
+.numbat{background:linear-gradient(180deg,#FFFFFF,#E0F2FE);border:3.5px solid #38BDF8;color:#0C4A6E;box-shadow:inset 0 -6px 0 rgba(125,211,252,.35)}
+.numbat::before{background:#38BDF8}
+.pc-num{background:linear-gradient(180deg,#FEF9C3 0%,#FDE047 50%,#FACC15 100%);border:3.5px solid #CA8A04;color:#5B3A00;box-shadow:inset 0 -6px 0 rgba(202,138,4,.28)}
+.pc-num::before{background:#CA8A04}
+.numbat>span,.pc-num>span{position:relative;z-index:1}
+.pc{display:inline-flex;flex-shrink:0}
+.pc-shape{width:92px;height:92px;border-radius:20px;background:#fff;border:3.5px solid #FACC15;align-items:center;justify-content:center;box-shadow:inset 0 -6px 0 rgba(250,204,21,.3)}
+.pc-pair{width:92px;height:102px;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 34px/1 var(--fh)}
+.pc-pair.gear{background:linear-gradient(180deg,#F5F3FF,#DDD6FE);border:3.5px solid #8B5CF6;color:#4C1D95;--gf:#A78BFA;--gs:#6D28D9}
+.pc-pair.zap{background:linear-gradient(180deg,#FEFCE8,#FEF08A);border:3.5px solid #CA8A04;color:#713F12}
+.pc-pair.bintang{background:linear-gradient(180deg,#FFF7ED,#FED7AA);border:3.5px solid #EA580C;color:#7C2D12}
+.pc-pair.hati{background:linear-gradient(180deg,#FDF2F8,#FBCFE8);border:3.5px solid #DB2777;color:#831843}
+.pc-pair.mini{width:66px;height:72px;font-size:24px;border-radius:16px}
+.pc-pair.ghost{background:rgba(255,255,255,.65);border:3px dashed #A5B4FC;color:#A5B4FC}
+.tray{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 14px 9px;border-radius:20px;background:#F8FAFC;border:3px solid #CBD5E1;box-shadow:inset 0 -5px 0 rgba(203,213,225,.5)}
+.tray-items{display:grid;grid-template-columns:repeat(var(--cols,4),auto);gap:6px 8px;justify-content:center}
+.tray-lbl{font:600 16px var(--fh);color:var(--ink2);background:#fff;border-radius:999px;padding:2px 12px;border:2px solid #E2E8F0}
+.op{font:600 50px/1 var(--fh);color:var(--pur-d)}
+.op.sm{font-size:36px}
+.paren{font:500 50px/1 var(--fh);color:var(--ink3)}
+.eq-line{display:flex;align-items:center;gap:14px}
+.eq-line .n{font:600 52px/1 var(--fh);color:var(--ink)}
+.ca{display:flex;align-items:center;gap:20px}
+.cs{display:flex;align-items:flex-end;gap:40px}
+.bolts{display:flex;align-items:flex-end;gap:16px}
+.grp-stay{display:flex;gap:6px;align-items:flex-end}
+.take-wrap{display:flex;flex-direction:column;align-items:center;transform:translateY(-12px)}
+.magnet{margin-bottom:-4px}
+.grp-take{display:flex;gap:6px;padding:6px 8px;border-radius:14px;border:3px dashed #F87171;background:rgba(254,226,226,.6)}
+.grp-take .boltico{opacity:.5}
+.mt{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mt .tube-lbl{margin-bottom:8px}
+.nobr{white-space:nowrap}
+.tube{display:flex;align-items:center;position:relative}
+.tube-cells{display:flex;gap:6px;padding:8px;border-radius:20px;background:#EFF6FF;border:4px solid #60A5FA;box-shadow:inset 0 4px 0 rgba(255,255,255,.8)}
+.tube-cap{width:14px;height:34px;border-radius:0 8px 8px 0;background:#60A5FA}
+.mcell{width:50px;height:66px;border-radius:12px;border:3px dashed #93C5FD;display:flex;align-items:center;justify-content:center;background:#fff;position:relative}
+.mcell.on{border-style:solid;border-color:#FACC15;background:#FEF9C3}
+.mcell.fill{border-style:solid;border-color:#22C55E;background:#DCFCE7;animation:pop .4s both}
+.mcell.fillw{border-style:solid;border-color:#FACC15;background:#FEF9C3;animation:pop .4s both}
+.overflow{margin-left:12px;font:600 17px var(--fh);color:#B91C1C;background:#FEE2E2;border:2px solid #FCA5A5;border-radius:12px;padding:4px 10px;animation:pop .4s both}
+.overflow.lack{color:#92400E;background:#FEF3C7;border-color:#FCD34D}
+.tube-lbl{font-weight:800;color:var(--ink2);font-size:16px}
+.pv{display:flex;align-items:center;gap:22px}
+.pv-grp{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 14px 8px;border-radius:20px;background:#F8FAFC;border:3px solid #CBD5E1}
+.pv-lbl{font:600 28px/1 var(--fh);display:flex;align-items:baseline;gap:8px}
+.pv-lbl small{font:700 14px var(--fb);color:var(--ink3)}
+.pv-legend{display:flex;gap:20px;font-size:14.5px;font-weight:800;color:var(--ink3);align-items:center}
+.pv-legend span{display:flex;align-items:center;gap:6px}
+.pvb{display:flex;align-items:flex-end;gap:10px}
+.rods{display:flex;gap:5px;align-items:flex-end}
+.rod{position:relative;width:22px;height:var(--rodh,116px);border-radius:7px;background:#FEF9C3;border:2.5px solid #CA8A04;display:flex;flex-direction:column;gap:2px;padding:2px}
+.rod i{flex:1;border-radius:2.5px;background:#FACC15}
+.rod-cap{position:absolute;top:-7px;left:50%;width:10px;height:6px;margin-left:-5px;border-radius:3px 3px 0 0;background:#CA8A04}
+.pvb.sm .rod{--rodh:80px;width:16px;gap:1px;padding:1.5px}
+.rod.mini{--rodh:38px;width:12px;gap:1px;padding:1px;border-width:2px;border-radius:4px}
+.rod.mini .rod-cap{display:none}
+.ones{display:grid;grid-template-columns:repeat(2,auto);gap:3px 4px;align-content:end}
+.one{display:inline-flex;position:relative}
+.rod.taken i,.one.taken svg{opacity:.3}
+.rod.taken::after,.one.taken::after{content:'';position:absolute;inset:1px;background:linear-gradient(to top right,transparent calc(50% - 1.5px),#EF4444 calc(50% - 1.5px),#EF4444 calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to top left,transparent calc(50% - 1.5px),#EF4444 calc(50% - 1.5px),#EF4444 calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.gm,.mx{display:flex;flex-direction:column;align-items:center;gap:12px}
+.rb-row{display:flex;gap:18px}
+.rb-card{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 12px 8px;border-radius:18px;background:#F8FAFC;border:3px solid #CBD5E1}
+.rb-bats{display:flex;gap:4px}
+.rb-lbl{font:600 14px var(--fh);color:var(--ink3)}
+.mx-row{display:flex;align-items:center;gap:16px}
+.bal{position:relative;width:820px;height:260px;--beamTop:26px;flex-shrink:0}
+.bal.q-bal{height:238px;--beamTop:20px}
+.bal-post{position:absolute;left:50%;top:34px;bottom:18px;width:20px;margin-left:-10px;border-radius:10px;background:linear-gradient(90deg,#C4B5FD,#8B5CF6)}
+.bal-base{position:absolute;left:50%;bottom:0;width:230px;height:24px;margin-left:-115px;border-radius:14px 14px 8px 8px;background:linear-gradient(#A78BFA,#7C3AED)}
+.bal-beam{position:absolute;left:150px;right:150px;top:var(--beamTop);height:16px;border-radius:8px;background:linear-gradient(#DDD6FE,#8B5CF6);border:2.5px solid #6D28D9;transform:rotate(var(--tilt,0deg));transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.bal-pivot{position:absolute;left:50%;top:calc(var(--beamTop) - 8px);width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#FDE047;border:4px solid #CA8A04;z-index:2}
+.hang{position:absolute;top:6px;width:0;height:0}
+.hang.l{left:0}.hang.r{right:0}
+.pan{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%) rotate(calc(-1 * var(--tilt,0deg)));transform-origin:50% 0;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.pan-strings{width:190px;height:34px;background:linear-gradient(to top left,transparent calc(50% - 1.5px),#94A3B8 calc(50% - 1.5px),#94A3B8 calc(50% + 1.5px),transparent calc(50% + 1.5px)) left/50% 100% no-repeat,linear-gradient(to top right,transparent calc(50% - 1.5px),#94A3B8 calc(50% - 1.5px),#94A3B8 calc(50% + 1.5px),transparent calc(50% + 1.5px)) right/50% 100% no-repeat}
+.pan-dish{min-width:230px;padding:6px 14px 10px;border-radius:14px 14px 40px 40px;background:#fff;border:4px solid #A78BFA;box-shadow:0 8px 14px rgba(124,58,237,.15);display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .3s,box-shadow .3s}
+.pan-title{font:600 15px var(--fh);color:var(--pur-dd);white-space:nowrap}
+.pan-title b{font:600 21px var(--fh);color:var(--ink);margin-left:4px}
+.pan-content{display:flex;align-items:center;gap:10px;min-height:86px}
+.pan-n{font:600 32px var(--fh)}
+.bal.level .bal-beam{background:linear-gradient(#BBF7D0,#22C55E);border-color:#15803D}
+.bal.level .pan-dish{border-color:#22C55E;box-shadow:0 0 0 6px rgba(34,197,94,.18)}
+
+/* Slot & keping komponen */
+.drop-slot{position:relative;border:0;background:none;padding:0;cursor:pointer;touch-action:none;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .15s}
+.slot-num{width:90px;height:110px}
+.slot-shape{width:104px;height:104px}
+.slot-pair{width:102px;height:112px}
+.slot-empty{position:absolute;inset:0;border-radius:22px;border:4px dashed #22D3EE;background:rgba(207,250,254,.6);display:flex;align-items:center;justify-content:center;animation:slotGlow 1.8s ease-in-out infinite}
+@keyframes slotGlow{50%{box-shadow:0 0 0 7px rgba(34,211,238,.2)}}
+.slot-q{font:700 48px var(--fh);color:#06B6D4}
+.drop-slot.await .slot-empty{border-color:#8B5CF6;background:rgba(237,233,254,.8);animation:slotAwait .9s ease-in-out infinite}
+@keyframes slotAwait{50%{transform:scale(1.05);box-shadow:0 0 0 8px rgba(139,92,246,.2)}}
+.drop-slot.hover{transform:scale(1.1)}
+.drop-slot.hover .slot-empty{border-style:solid;background:rgba(207,250,254,.95)}
+.drop-slot.filled::before{content:'';position:absolute;inset:-7px;border-radius:26px;border:3px solid #22D3EE;background:rgba(207,250,254,.35)}
+.slot-fill{position:relative;display:flex;align-items:center;justify-content:center}
+.drop-slot.snap .slot-fill{animation:snap .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes snap{from{transform:scale(.6)}to{transform:none}}
+.drop-slot.ok::before{border-color:#22C55E;background:rgba(220,252,231,.7);box-shadow:0 0 24px rgba(34,197,94,.6)}
+.drop-slot.bad::before{border-color:#F87171;background:rgba(254,226,226,.7)}
+.drop-slot.ok::after,.drop-slot.bad::after{position:absolute;top:-18px;right:-18px;width:36px;height:36px;border-radius:50%;color:#fff;font:700 20px/30px var(--fh);text-align:center;border:3px solid #fff;z-index:3;animation:pop .35s both}
+.drop-slot.ok::after{content:'✓';background:#22C55E}
+.drop-slot.bad::after{content:'✕';background:#EF4444}
+.drop-slot.bad{animation:shake .5s}
+.drop-slot.nudge{animation:shake .4s}
+.drop-slot.drag-src .slot-fill{opacity:.25}
+.rack-row{flex:0 0 140px;display:flex;align-items:center;gap:16px;padding:14px 18px 12px;border-radius:24px;background:linear-gradient(180deg,#F3F1FF,#E6E9FF);border:3px solid #C7D2FE;position:relative;box-shadow:inset 0 -6px 0 rgba(199,210,254,.6)}
+.rack-tag{position:absolute;top:-15px;left:22px;background:#6366F1;color:#fff;font:600 15px var(--fh);padding:3px 13px 3px 8px;border-radius:999px;display:flex;align-items:center;gap:6px;--gf:#C7D2FE;--gs:#fff}
+.rack-tag svg{width:18px;height:18px}
+.rack{flex:1;display:flex;justify-content:center;align-items:center;gap:22px}
+.rack-cell{width:114px;height:116px;border-radius:20px;border:3px dashed #A5B4FC;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+.piece{border:0;background:none;padding:0;cursor:grab;touch-action:none;border-radius:20px;display:inline-flex;transition:transform .15s,opacity .15s;-webkit-user-drag:none}
+.piece:hover{transform:translateY(-4px)}
+.piece.selected{animation:selBob 1s ease-in-out infinite}
+.piece.selected .pc{box-shadow:0 0 0 5px #22D3EE,0 12px 20px rgba(8,145,178,.35)}
+@keyframes selBob{0%,100%{transform:translateY(-6px) scale(1.04)}50%{transform:translateY(-12px) scale(1.04)}}
+.piece.in-slot{visibility:hidden}
+.piece.drag-src{opacity:.25}
+.rack-row.locked .piece{pointer-events:none;opacity:.45;filter:grayscale(.4)}
+.rack-actions{display:flex;flex-direction:column;gap:12px;align-items:stretch;min-width:196px}
+#drag-layer{position:absolute;inset:0;pointer-events:none;z-index:250}
+.drag-ghost{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(30,58,95,.3));will-change:transform}
+.success-bar{display:flex;align-items:center;gap:20px;width:100%}
+.sb-ico{width:74px;height:74px;flex:0 0 74px;border-radius:50%;background:#22C55E;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #BBF7D0;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.sb-ico .ic{width:44px;height:44px}
+.sb-txt{flex:1;display:flex;flex-direction:column;gap:4px}
+.sb-txt b{font:600 27px var(--fh);color:#15803D}
+.sb-txt span{font-size:18px;font-weight:800;color:var(--ink2)}
+.wait-bar{display:flex;align-items:center;gap:14px;width:100%;justify-content:center;font:600 22px var(--fh);color:var(--pur-dd)}
+.wait-bar .ic{width:34px;height:34px;animation:qBob 1s ease-in-out infinite}
+
+/* ========== MODAL & DIAGNOSIS ========== */
+#modal-layer{position:absolute;inset:0;z-index:200;pointer-events:none}
+.backdrop{position:absolute;inset:0;background:rgba(30,58,95,.45);display:flex;align-items:center;justify-content:center;pointer-events:auto;animation:fadeIn .25s both}
+.modal{background:#fff;border-radius:30px;border:4px solid #C4B5FD;box-shadow:0 14px 0 rgba(196,181,253,.5),0 30px 60px rgba(30,58,95,.3);animation:modalIn .42s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes modalIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.diag{width:1140px;max-height:calc(100% - 28px);display:flex;flex-direction:column;overflow:hidden}
+.diag-head{display:flex;align-items:center;gap:14px;padding:10px 22px;background:linear-gradient(90deg,#F5F3FF,#E0F2FE);border-bottom:3px solid #E9D5FF}
+.diag-bot{width:66px;height:80px;flex:0 0 66px}
+.diag-head h2{font:600 27px var(--fh);color:var(--pur-dd)}
+.diag-head p{font-weight:800;color:var(--ink2);font-size:16.5px}
+.diag-grid{display:grid;grid-template-columns:420px 1fr;gap:14px;padding:14px 20px;min-height:0;overflow:auto}
+.diag-left{display:flex;flex-direction:column;gap:14px}
+.dcard{border-radius:20px;border:3px solid;padding:11px 14px 12px}
+.dcard h3{display:flex;align-items:center;gap:9px;font:600 20px var(--fh);margin-bottom:8px}
+.dcard h3 i{width:30px;height:30px;border-radius:50%;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:17px}
+.dcard.bad{border-color:#FCA5A5;background:#FFF5F5}.dcard.bad h3{color:#B91C1C}.dcard.bad h3 i{background:#EF4444}
+.dcard.good{border-color:#86EFAC;background:#F3FDF6}.dcard.good h3{color:#15803D}.dcard.good h3 i{background:#22C55E}
+.dcard.why{border-color:#C4B5FD;background:#FBFAFF;display:flex;flex-direction:column}
+.dcard.why h3{color:var(--pur-dd)}.dcard.why h3 i{background:#8B5CF6}
+.dc-body{display:flex;align-items:center;gap:14px}
+.dpiece{flex:0 0 auto;padding:14px 8px 8px;border-radius:16px;background:#fff;display:flex;justify-content:center;min-width:110px}
+.dcard.bad .dpiece{box-shadow:inset 0 0 0 3px #FECACA}
+.dcard.good .dpiece{box-shadow:inset 0 0 0 3px #BBF7D0}
+.dc-text{font-size:16.5px;font-weight:700;line-height:1.42;color:var(--ink2)}
+.dc-text b{color:var(--ink)}
+.ex-visual{padding:10px 12px;border-radius:16px;background:#fff;border:2px dashed #DDD6FE;display:flex;flex-direction:column;align-items:center;gap:7px;margin-bottom:10px}
+.steps{list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:7px}
+.steps li{counter-increment:st;display:flex;gap:10px;font-size:17px;font-weight:700;line-height:1.4;color:var(--ink2)}
+.steps li::before{content:counter(st);flex:0 0 27px;height:27px;border-radius:50%;background:#EDE9FE;color:var(--pur-dd);font:600 15px/27px var(--fh);text-align:center}
+.steps b{color:var(--pur-dd)}
+.diag-foot{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:11px 20px 15px;border-top:3px dashed #EDE9FE}
+.diag-foot .note{margin-right:auto;font-weight:800;color:var(--ink3);font-size:15.5px}
+.ex-row{display:flex;gap:8px;align-items:flex-end;justify-content:center}
+.ex-cell{display:flex;flex-direction:column-reverse;align-items:center;gap:4px;padding:6px 5px 5px;border-radius:14px}
+.ex-cell.r0{background:#E0F2FE}.ex-cell.r1{background:#F3E8FF}
+.ex-cell.ans{box-shadow:0 0 0 3px #22C55E;background:#DCFCE7}
+.ex-cap{font-size:14.5px;font-weight:800;color:var(--ink3);text-align:center}
+.ex-lbl{font:600 14px var(--fh);color:var(--pur-d);align-self:flex-start}
+.ex-plus{font:600 28px var(--fh);color:var(--pur-d);align-self:center}
+.nrow{display:flex;flex-direction:column;align-items:center}
+.nchips{display:flex;gap:var(--g)}
+.nchip{width:var(--w);height:48px;border-radius:14px;background:#fff;border:3px solid #38BDF8;display:flex;align-items:center;justify-content:center;font:600 24px var(--fh)}
+.nchip.ans{background:#DCFCE7;border-color:#22C55E;color:#15803D}
+.ex-bats{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding-top:8px}
+.xb{position:relative;display:inline-flex}
+.xb em{position:absolute;top:-10px;right:-10px;min-width:22px;height:22px;border-radius:999px;background:#0EA5E9;color:#fff;font:600 12px/18px var(--fh);font-style:normal;text-align:center;border:2px solid #fff}
+.xb.g2 em{background:#EAB308}
+.xb.gone svg{opacity:.3}
+.xb.gone::after{content:'';position:absolute;inset:2px;background:linear-gradient(to top right,transparent calc(50% - 2px),#EF4444 calc(50% - 2px),#EF4444 calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(to top left,transparent calc(50% - 2px),#EF4444 calc(50% - 2px),#EF4444 calc(50% + 2px),transparent calc(50% + 2px))}
+.tube-cells.sm{gap:4px;padding:5px;border-width:3px;border-radius:14px}
+.mcell.sm{width:42px;height:54px;border-radius:10px}
+.mcell.fill2{border-style:solid;border-color:#22C55E;background:#DCFCE7}
+.mcell.fill2 b{font:600 19px var(--fh);color:#15803D}
+.mcell.fill2 em{position:absolute;top:-10px;right:-9px;width:21px;height:21px;border-radius:50%;background:#8B5CF6;color:#fff;font:600 12px/17px var(--fh);font-style:normal;text-align:center;border:2px solid #fff}
+.pvt{border-collapse:separate;border-spacing:0;font:600 21px var(--fh)}
+.pvt td,.pvt th{padding:4px 18px;text-align:center;border-bottom:2px solid #EDE9FE}
+.pvt th{font:800 14px var(--fb);color:var(--ink3)}
+.pvt td:first-child{text-align:right;color:var(--ink2)}
+.pvt tr.tot td{color:#15803D;border-bottom:0;font-size:24px}
+.ex-bal{display:flex;align-items:flex-end;gap:10px}
+.exb-side{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border-radius:12px;background:#F8FAFC;border:2px solid #E2E8F0}
+.exb-side.add{background:#DCFCE7;border-color:#86EFAC}
+.exb-side>span:last-child{font:600 20px var(--fh)}
+.grp-run{display:flex;gap:10px;align-items:stretch}
+.grp{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 9px;border-radius:14px;background:#F0F9FF;border:2px solid #BAE6FD}
+.grp.ones{background:#FEFCE8;border-color:#FDE68A}
+.grp-b{display:flex;gap:3px;align-items:flex-end;flex-wrap:wrap;justify-content:center;max-width:120px}
+.grp .run{font:600 16px var(--fh);color:var(--pur-dd);white-space:nowrap}
+.confirm{width:540px;padding:22px 28px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cf-bot{width:86px;height:104px}
+.confirm h2{font:600 28px var(--fh)}
+.confirm p{font-weight:800;color:var(--ink2);font-size:17px}
+.cf-btns{display:flex;gap:12px;margin-top:8px}
+
+/* ========== LAYAR APRESIASI ========== */
+.final-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.rays{position:absolute;left:290px;top:50%;width:1000px;height:1000px;margin:-500px 0 0 -500px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(250,204,21,.16) 0 9deg,rgba(250,204,21,0) 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 68%);mask:radial-gradient(circle,#000 25%,transparent 68%);animation:spin 50s linear infinite}
+.final-wrap{position:relative;z-index:2;flex:1;display:flex;align-items:center;gap:26px;padding:26px 46px 26px 34px;min-height:0}
+.final-robot{flex:0 0 440px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.final-robot .robo{width:400px;height:470px;max-height:calc(100% - 50px)}
+.robo-tag{font:600 19px var(--fh);color:var(--ink);background:#fff;border:3px solid #BAE6FD;border-radius:999px;padding:6px 18px;box-shadow:0 4px 0 #BAE6FD;margin-top:-6px}
+.robo .part{animation:partIn .6s cubic-bezier(.3,1.5,.5,1) both}
+.robo .p1{animation-delay:.1s}.robo .p2{animation-delay:.4s}.robo .p3{animation-delay:.7s}.robo .p4{animation-delay:.9s}.robo .p5{animation-delay:1.15s}
+@keyframes partIn{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+.robo .whole{transform-origin:170px 370px;animation:roboDance 1.3s ease-in-out 2.1s infinite}
+@keyframes roboDance{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateY(-6px)}75%{transform:rotate(3deg) translateY(-6px)}}
+.robo .spk{animation:twinkleS 2s ease-in-out infinite}
+.robo .spk.d1{animation-delay:.5s}.robo .spk.d2{animation-delay:1s}.robo .spk.d3{animation-delay:1.5s}
+@keyframes twinkleS{0%,100%{transform:scale(.3);opacity:.3}50%{transform:scale(1);opacity:1}}
+.robo .bulbS{animation:bulb 1.2s ease-in-out infinite}
+.final-card{flex:1;background:#fff;border:3px solid #BAE6FD;border-radius:30px;padding:24px 30px 26px;box-shadow:0 10px 0 #E0F2FE,0 24px 40px rgba(30,58,95,.12);display:flex;flex-direction:column;gap:13px}
+.fc-kicker{font:700 16px var(--fb);color:var(--pur-d)}
+.fc-title{font:700 42px/1 var(--fh);color:var(--ink)}
+.fc-stars{display:flex;gap:14px}
+.fc-stars .st{width:76px;height:76px;color:#E2E8F0;display:inline-flex}
+.fc-stars .st .ic{width:100%;height:100%}
+.fc-stars .st.on{color:#FACC15;filter:drop-shadow(0 4px 0 #CA8A04);animation:starPop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.fc-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#F0F9FF;border:3px solid #BAE6FD;border-radius:18px;padding:9px 16px}
+.stat small{display:block;font-weight:800;color:var(--ink3);font-size:15px}
+.stat b{font:600 36px/1.1 var(--fh);color:var(--ink)}
+.stat b em{font:600 20px var(--fh);font-style:normal;color:var(--ink3)}
+.fc-gelar{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#FEF9C3,#EDE9FE);border:3px solid #FDE68A;border-radius:18px;padding:10px 16px}
+.medal{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:#FACC15;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 5px #FEF08A,inset 0 -4px 0 #CA8A04}
+.medal .ic{width:30px;height:30px}
+.fc-gelar small{display:block;font-weight:800;color:#92400E;font-size:15px}
+.fc-gelar b{font:600 27px var(--fh);color:#5B21B6}
+.fc-msg{font-size:17.5px;font-weight:700;color:var(--ink2);line-height:1.45}
+.fc-recap{display:flex;gap:8px;flex-wrap:wrap}
+.rc{display:flex;align-items:center;gap:5px;font:600 15px var(--fh);padding:4px 11px 4px 7px;border-radius:999px}
+.rc .ic{width:17px;height:17px}
+.rc.ok{background:#DCFCE7;color:#15803D}.rc.bad{background:#FEE2E2;color:#B91C1C}
+.fc-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.fc-btns .btn{font-size:18px;padding:13px 17px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.confetti i{position:absolute;top:-30px;animation-name:fall;animation-timing-function:linear;animation-iteration-count:3;animation-fill-mode:both}
+@keyframes fall{0%{transform:translateY(0) rotate(var(--r))}100%{transform:translateY(900px) rotate(calc(var(--r) + 720deg))}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<svg id="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gVisor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34598F"/><stop offset="1" stop-color="#1C2C4C"/></linearGradient>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient>
+    <marker id="mArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8B5CF6"/></marker>
+    <marker id="mArrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16A34A"/></marker>
+    <symbol id="sBat" viewBox="0 0 30 46">
+      <rect x="10" y="1" width="10" height="6" rx="2" style="fill:var(--bc,#CA8A04)"/>
+      <rect x="2.5" y="5.5" width="25" height="38" rx="7" style="fill:var(--bf,#FDE047);stroke:var(--bc,#CA8A04)" stroke-width="3"/>
+      <rect x="6.5" y="10" width="4.5" height="28" rx="2.2" fill="#fff" opacity=".5"/>
+      <path d="M17 12 10.5 26H15l-2 11 7.5-15H16l2.5-10z" style="fill:var(--bz,#EA580C)"/>
+    </symbol>
+    <symbol id="sBolt" viewBox="0 0 30 50">
+      <rect x="11" y="14" width="8" height="33" rx="2" fill="#D3DEEB" stroke="#5B7290" stroke-width="2"/>
+      <path d="M11 21 19 18M11 27 19 24M11 33 19 30M11 39 19 36M11 45 19 42" stroke="#5B7290" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M5 4H25L28 9.5 25 15H5L2 9.5Z" fill="#9DB3CF" stroke="#5B7290" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="7" y="6.2" width="9" height="2.6" rx="1.3" fill="#fff" opacity=".65"/>
+    </symbol>
+    <symbol id="sGear" viewBox="-50 -50 100 100"><path id="gearPath" fill-rule="evenodd" style="fill:var(--gf,#C4B5FD);stroke:var(--gs,#8B5CF6)" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="sZap" viewBox="0 0 40 40"><path d="M23 3 8 23h10l-3 14 17-22H22l4-12z" style="fill:var(--zf,#FACC15);stroke:var(--zs,#CA8A04)" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="viewport"><div id="stage">
+  <button id="sound-btn" type="button" aria-pressed="true" aria-label="Matikan efek suara"></button>
+
+  <!-- ================= BERANDA ================= -->
+  <section id="screen-home" class="screen active" aria-label="Beranda RoboCraft Lab">
+    <div class="home-bg" id="home-bg"></div>
+    <div class="home-wrap">
+      <div class="home-hero">
+        <div class="brand">
+          <span class="brand-for">Gim matematika untuk SD kelas 1 sampai 3</span>
+          <h1>RoboCraft Lab</h1>
+          <h2>Pabrik Logika Matematika</h2>
+          <div class="flow" aria-label="Cara bermain">
+            <span class="flow-step"><i>1</i>Belajar di Lab</span>
+            <svg class="flow-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="flow-step"><i>2</i>Rakit di Misi Pabrik</span>
+            <svg class="flow-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="flow-step"><i>3</i>Kumpulkan bintang</span>
+          </div>
+        </div>
+        <div class="hero-bot">
+          <div class="bubble tail-right">Halo, insinyur cilik! Aku <b class="nobr">Bip-Bot</b>. Pilih kelasmu, lalu kita belajar di <b>Lab</b> dan merakit robot!</div>
+          <div class="hb-bot" data-bipbot="neutral" data-wave="1"></div>
+        </div>
+      </div>
+      <div class="cards" id="class-cards"></div>
+    </div>
+  </section>
+
+  <!-- ================= LAB BELAJAR ================= -->
+  <section id="screen-lab" class="screen" aria-label="Lab Belajar">
+    <header class="topbar">
+      <button class="btn ghost small" type="button" data-lab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z" fill="currentColor"/></svg>Beranda</button>
+      <div class="tb-title"><b>Lab Belajar</b><small id="lab-title">Kelas 1, Level Pemula</small></div>
+      <div class="tabs" id="lab-tabs"></div>
+      <div class="spacer"></div>
+      <button class="btn ghost small" type="button" data-lab="skip">Lewati ke Misi<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5v13l8-6.5zM12.5 5.5v13l8-6.5z" fill="currentColor"/></svg></button>
+    </header>
+    <div class="lab-main">
+      <aside class="lab-guide">
+        <div class="lab-bot" id="lab-bot" data-bipbot="neutral"></div>
+        <div class="bubble tail-up" id="lab-say" aria-live="polite"></div>
+        <div class="tasks"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m8 10 2 2 4-4M8 16h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Tugas Lab</h4><ul id="lab-tasks"></ul></div>
+      </aside>
+      <section class="lab-sim">
+        <div class="sim-head"><span class="sim-badge" id="lab-mod-badge">Modul 1</span><h3 id="lab-mod-title"></h3><span class="sim-sub" id="lab-mod-sub"></span></div>
+        <div id="lab-sim"></div>
+        <div class="sim-foot" id="lab-foot"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= MISI PABRIK ================= -->
+  <section id="screen-quiz" class="screen" aria-label="Misi Pabrik">
+    <header class="topbar">
+      <button class="btn ghost small" type="button" data-q="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z" fill="currentColor"/></svg>Beranda</button>
+      <div class="tb-title"><b>Misi Pabrik</b><small id="q-cls">Kelas 1, Level Pemula</small></div>
+      <div class="spacer"></div>
+      <span class="prog-txt" id="q-progtxt">Misi 1 dari 5</span>
+      <div class="prog" id="q-prog" aria-label="Progres misi"></div>
+      <div class="score-chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor"/></svg>Skor <b id="q-score">0</b></div>
+    </header>
+    <div class="q-main">
+      <div class="q-guide">
+        <div class="q-bot" id="q-bot" data-bipbot="neutral"></div>
+        <div class="bubble tail-left q-bubble" aria-live="polite"><div class="q-title" id="q-title"></div><div class="q-text" id="q-text"></div><div class="q-hint" id="q-hint"></div></div>
+      </div>
+      <div class="machine" id="q-machine"></div>
+      <div class="rack-row" id="q-rackrow"></div>
+    </div>
+  </section>
+
+  <!-- ================= APRESIASI ================= -->
+  <section id="screen-final" class="screen" aria-label="Hasil akhir misi"></section>
+
+  <div id="modal-layer"></div>
+  <div id="drag-layer"></div>
+</div></div>
+
+<script>
+'use strict';
+/* =========================================================
+   1. UTILITAS
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rnd = n => Math.floor(Math.random() * n);
+const times = (n, fn) => { let s = ''; for (let i = 0; i < n; i++) s += fn(i); return s; };
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function TimerGroup() {
+  const ids = new Set();
+  return {
+    set(fn, ms) { const id = setTimeout(() => { ids.delete(id); fn(); }, ms); ids.add(id); return id; },
+    clearAll() { ids.forEach(id => clearTimeout(id)); ids.clear(); }
+  };
+}
+const ScreenT = TimerGroup();   // timer milik layar (dibersihkan saat pindah layar)
+const ModT = TimerGroup();      // timer milik modul lab (dibersihkan saat ganti modul)
+const fmtStep = s => (s > 0 ? '+' : '−') + Math.abs(s);
+function joinID(list) {
+  if (list.length <= 1) return list.join('');
+  if (list.length === 2) return list[0] + ' dan ' + list[1];
+  return list.slice(0, -1).join(', ') + ', dan ' + list[list.length - 1];
+}
+function restartAnim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function setMood(svg, mood) { if (svg) svg.setAttribute('data-mood', mood); }
+
+/* =========================================================
+   2. EFEK SUARA (Web Audio API synthesizer, tanpa file audio)
+   ========================================================= */
+const SFX = (() => {
+  let ctx = null, master = null, on = true;
+  try { if (localStorage.getItem('robocraft-sfx') === '0') on = false; } catch (e) { /* abaikan */ }
+  function ac() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ctx = new AC();
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 4;
+        master = ctx.createGain(); master.gain.value = 0.6;
+        master.connect(comp); comp.connect(ctx.destination);
+      } catch (e) { ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
+    return ctx;
+  }
+  function tone(o) {
+    const c = ac(); if (!c) return;
+    const { f = 440, f2 = 0, type = 'sine', t = 0, dur = 0.15, vol = 0.25, lp = 0 } = o;
+    const now = c.currentTime + t;
+    const osc = c.createOscillator(); osc.type = type; osc.frequency.setValueAtTime(f, now);
+    if (f2) osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    let node = osc;
+    if (lp) { const bq = c.createBiquadFilter(); bq.type = 'lowpass'; bq.frequency.value = lp; osc.connect(bq); node = bq; }
+    node.connect(g); g.connect(master);
+    osc.start(now); osc.stop(now + dur + 0.05);
+  }
+  function noise(t = 0, dur = 0.12, vol = 0.1, freq = 1800) {
+    const c = ac(); if (!c) return;
+    const len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate); const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bq = c.createBiquadFilter(); bq.type = 'bandpass'; bq.frequency.value = freq; bq.Q.value = 0.8;
+    const g = c.createGain(); g.gain.value = vol;
+    src.connect(bq); bq.connect(g); g.connect(master);
+    const now = c.currentTime + t; src.start(now); src.stop(now + dur);
+  }
+  const play = fn => (...a) => { if (on) { try { fn(...a); } catch (e) { /* abaikan */ } } };
+  return {
+    get on() { return on; },
+    set(v) { on = !!v; try { localStorage.setItem('robocraft-sfx', on ? '1' : '0'); } catch (e) { /* abaikan */ } },
+    unlock() { if (on) ac(); },
+    click: play(() => tone({ f: 880, f2: 1250, dur: 0.07, vol: 0.15 })),
+    pick: play(() => tone({ f: 500, f2: 820, type: 'triangle', dur: 0.1, vol: 0.2 })),
+    pop: play(() => { tone({ f: 260, f2: 920, dur: 0.12, vol: 0.32 }); tone({ f: 1500, f2: 700, type: 'triangle', t: 0.03, dur: 0.07, vol: 0.1 }); }),
+    back: play(() => tone({ f: 720, f2: 360, type: 'triangle', dur: 0.14, vol: 0.18 })),
+    tick: play((i = 0) => tone({ f: 620 + i * 55, type: 'triangle', dur: 0.09, vol: 0.2 })),
+    hop: play(() => { tone({ f: 300, f2: 900, dur: 0.24, vol: 0.2 }); noise(0, 0.12, 0.05, 2500); }),
+    ding: play((i = 0) => { const f = [784, 988, 1175, 1319][i % 4]; tone({ f, type: 'triangle', dur: 0.4, vol: 0.22 }); tone({ f: f * 2, dur: 0.25, vol: 0.06 }); }),
+    correct: play(() => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ f, type: 'triangle', t: i * 0.085, dur: 0.24, vol: 0.24 }));
+      tone({ f: 1568, type: 'sine', t: 0.34, dur: 0.35, vol: 0.1 });
+    }),
+    wrong: play(() => {
+      tone({ f: 233, f2: 196, type: 'sawtooth', dur: 0.22, vol: 0.13, lp: 800 });
+      tone({ f: 196, f2: 165, type: 'sawtooth', t: 0.2, dur: 0.3, vol: 0.13, lp: 700 });
+    }),
+    fanfare: play(() => {
+      const seq = [[392, 0, 0.14], [523.25, 0.15, 0.14], [659.25, 0.3, 0.14], [783.99, 0.45, 0.3], [659.25, 0.78, 0.12], [783.99, 0.92, 0.55]];
+      seq.forEach(([f, t, d]) => { tone({ f, type: 'square', t, dur: d + 0.06, vol: 0.1, lp: 2600 }); tone({ f: f / 2, type: 'triangle', t, dur: d + 0.06, vol: 0.12 }); });
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => tone({ f, type: 'triangle', t: 0.92, dur: 1.1, vol: 0.09 }));
+    })
+  };
+})();
+
+/* =========================================================
+   3. IKON & ASET VISUAL (semua inline SVG)
+   ========================================================= */
+const IC = {
+  home: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z" fill="currentColor"/></svg>',
+  soundOn: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  soundOff: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cross: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  star: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="currentColor"/></svg>',
+  arrow: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14m-5.5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12h-14m5.5-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
+  reset: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M19.8 3.8v4.8H15" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bolt: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6z" fill="currentColor"/></svg>',
+  book: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C6 4 9 4 12 5.8 15 4 18 4 21 5.5v13c-3-1.5-6-1.5-9 .3-3-1.8-6-1.8-9-.3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 5.8v13" stroke="currentColor" stroke-width="2.2"/></svg>',
+  grid: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="3.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" rx="2" fill="currentColor"/></svg>',
+  lock: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+  bulb: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="currentColor"/><path d="M9.5 19h5M10.5 21.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  send: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="11" height="10" rx="2.5" fill="currentColor"/><path d="M15.5 12h5.5m-2.5-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  gear: '<svg aria-hidden="true"><use href="#sGear"/></svg>'
+};
+
+const COLORS = {
+  biru: { f: '#3B82F6', s: '#1D4ED8', n: 'Biru' }, kuning: { f: '#FACC15', s: '#CA8A04', n: 'Kuning' },
+  merah: { f: '#F87171', s: '#DC2626', n: 'Merah' }, hijau: { f: '#34D399', s: '#059669', n: 'Hijau' },
+  ungu: { f: '#A78BFA', s: '#7C3AED', n: 'Ungu' }, oranye: { f: '#FB923C', s: '#EA580C', n: 'Oranye' },
+  pink: { f: '#F472B6', s: '#DB2777', n: 'Merah Muda' }
+};
+const SHAPES = { lingkaran: 'Lingkaran', segitiga: 'Segitiga', kotak: 'Kotak', bintang: 'Bintang', hati: 'Hati' };
+const SHINE = {
+  lingkaran: '<ellipse cx="22" cy="21" rx="6" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-30 22 21)"/>',
+  segitiga: '<ellipse cx="26" cy="30" rx="5" ry="2.8" fill="#fff" opacity=".55" transform="rotate(-60 26 30)"/>',
+  kotak: '<ellipse cx="19" cy="18" rx="6" ry="3.5" fill="#fff" opacity=".55" transform="rotate(-30 19 18)"/>',
+  bintang: '<ellipse cx="30" cy="18" rx="2" ry="4.2" fill="#fff" opacity=".6"/>',
+  hati: '<ellipse cx="20" cy="22" rx="5" ry="3" fill="#fff" opacity=".55" transform="rotate(-35 20 22)"/>'
+};
+function shapeName(key) { const [s, c] = key.split('-'); return SHAPES[s] + ' ' + COLORS[c].n; }
+function shapeSVG(key, size, attrs = '') {
+  const [s, c] = key.split('-'); const col = COLORS[c];
+  const st = `fill="${col.f}" stroke="${col.s}" stroke-width="3.5" stroke-linejoin="round"`;
+  let body = '';
+  if (s === 'lingkaran') body = `<circle cx="30" cy="30" r="21" ${st}/>`;
+  else if (s === 'segitiga') body = `<path d="M30 8 52 49H8z" ${st}/>`;
+  else if (s === 'kotak') body = `<rect x="9.5" y="9.5" width="41" height="41" rx="8" ${st}/>`;
+  else if (s === 'bintang') body = `<polygon points="30,6 35.9,22.9 52.8,23.6 39.5,34.1 44.1,50.4 30,41 15.9,50.4 20.5,34.1 7.2,23.6 24.1,22.9" ${st}/>`;
+  else body = `<path d="M30 50C9 37 6 20 17 14c7-4 12 0 13 5 1-5 6-9 13-5 11 6 8 23-13 36z" ${st}/>`;
+  return `<svg ${attrs} viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">${body}${SHINE[s]}</svg>`;
+}
+function batIcon(cls, w) { return `<svg class="bat ${cls}" width="${w}" height="${Math.round(w * 46 / 30)}" aria-hidden="true"><use href="#sBat"/></svg>`; }
+const bats = (n, cls, w) => times(n, () => batIcon(cls, w));
+function boltIcon(w) { return `<svg class="boltico" width="${w}" height="${Math.round(w * 50 / 30)}" aria-hidden="true"><use href="#sBolt"/></svg>`; }
+function gearIcon(w) { return `<svg class="gearico" width="${w}" height="${w}" aria-hidden="true"><use href="#sGear"/></svg>`; }
+function zapIcon(w) { return `<svg class="zapico" width="${w}" height="${w}" aria-hidden="true"><use href="#sZap"/></svg>`; }
+function rodHTML(cls = '') { return `<span class="rod ${cls}"><span class="rod-cap"></span>${times(10, () => '<i></i>')}</span>`; }
+function pvBlocks(v, opt = {}) {
+  const t = Math.floor(v / 10), o = v % 10, tt = opt.takenTens || 0, to = opt.takenOnes || 0;
+  const rods = times(t, i => rodHTML(i >= t - tt ? 'taken' : ''));
+  const ones = times(o, i => `<span class="one ${i >= o - to ? 'taken' : ''}">${batIcon('bat-y', opt.small ? 13 : 18)}</span>`);
+  return `<span class="pvb ${opt.small ? 'sm' : ''}"><span class="rods">${rods}</span><span class="ones">${ones}</span></span>`;
+}
+function pvLegend() { return `<div class="pv-legend"><span>${rodHTML('mini')} = 1 paket isi 10</span><span>${batIcon('bat-y', 14)} = 1 baterai satuan</span></div>`; }
+const PAIR_SYM = {
+  gear: { name: 'Roda Gigi', icon: w => gearIcon(w) },
+  zap: { name: 'Petir', icon: w => zapIcon(w) },
+  bintang: { name: 'Bintang', icon: w => shapeSVG('bintang-oranye', w) },
+  hati: { name: 'Hati', icon: w => shapeSVG('hati-pink', w) }
+};
+function pairTile(key, cls = '') {
+  const [sym, n] = key.split('-'); const mini = cls.indexOf('mini') >= 0;
+  return `<span class="pc pc-pair ${sym} ${cls}">${PAIR_SYM[sym].icon(mini ? 28 : 42)}<span>${n}</span></span>`;
+}
+function pieceVisual(v, kind) {
+  if (kind === 'shape') return `<span class="pc pc-shape">${shapeSVG(v, 64)}</span>`;
+  if (kind === 'pair') return pairTile(v);
+  return `<span class="pc pc-num"><span>${v}</span></span>`;
+}
+function valueName(v, kind) {
+  if (kind === 'shape') return shapeName(v);
+  if (kind === 'pair') { const [s, n] = v.split('-'); return PAIR_SYM[s].name + ' ' + n; }
+  return String(v);
+}
+function gearPath(teeth, rO, rI, rH) {
+  const step = Math.PI * 2 / teeth; let d = '';
+  const P = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    d += (i === 0 ? 'M' : 'L') + P(rI, a) + 'L' + P(rO, a + step * 0.12) + 'L' + P(rO, a + step * 0.38) + 'L' + P(rI, a + step * 0.5) + `A${rI} ${rI} 0 0 1 ` + P(rI, a + step);
+  }
+  return d + `Z M${rH} 0A${rH} ${rH} 0 1 0 ${-rH} 0A${rH} ${rH} 0 1 0 ${rH} 0Z`;
+}
+const ROBO_COLS = [['#7DD3FC', '#0284C7'], ['#C4B5FD', '#7C3AED'], ['#86EFAC', '#16A34A'], ['#FDBA74', '#EA580C'], ['#F9A8D4', '#DB2777']];
+function miniRobot(i, w = 54) {
+  const [c, d] = ROBO_COLS[i % ROBO_COLS.length];
+  return `<svg viewBox="0 0 60 64" width="${w}" height="${Math.round(w * 64 / 60)}" aria-hidden="true"><path d="M30 12V6" stroke="${d}" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="5" r="4" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/><rect x="10" y="11" width="40" height="28" rx="11" fill="#fff" stroke="${d}" stroke-width="3"/><rect x="16" y="17" width="28" height="16" rx="7" fill="#1E3A5F"/><circle cx="24" cy="25" r="3.2" fill="#67E8F9"/><circle cx="36" cy="25" r="3.2" fill="#67E8F9"/><rect x="14" y="41" width="32" height="20" rx="8" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="30" cy="51" r="4" fill="#fff" opacity=".85"/></svg>`;
+}
+function magnetSVG() {
+  return '<svg viewBox="0 0 60 72" width="52" height="62" aria-hidden="true"><path d="M30 0v24" stroke="#64748B" stroke-width="4"/><path d="M10 68V46a20 20 0 0 1 40 0v22H38V46a8 8 0 0 0-16 0v22z" fill="#F87171" stroke="#DC2626" stroke-width="2.5" stroke-linejoin="round"/><rect x="10" y="58" width="12" height="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/><rect x="38" y="58" width="12" height="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/></svg>';
+}
+function bipbot(mood = 'neutral', cls = '') {
+  return `<svg class="bb ${cls}" viewBox="0 0 200 240" data-mood="${mood}" aria-hidden="true">
+  <ellipse class="bb-shadow" cx="100" cy="232" rx="44" ry="6" fill="#1E3A5F" opacity=".13"/>
+  <g class="bb-float">
+    <ellipse class="bb-jet" cx="100" cy="216" rx="20" ry="7" fill="#67E8F9" opacity=".75"/>
+    <path d="M82 199h36l-6 13H88z" fill="#A78BFA" stroke="#7C3AED" stroke-width="3" stroke-linejoin="round"/>
+    <g class="bb-armL"><path d="M54 152 31 186" stroke="#7DD3FC" stroke-width="13" stroke-linecap="round"/><circle cx="29" cy="190" r="10" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/></g>
+    <g class="bb-armR"><path d="m146 152 23 34" stroke="#7DD3FC" stroke-width="13" stroke-linecap="round"/><circle cx="171" cy="190" r="10" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/></g>
+    <rect x="52" y="134" width="96" height="70" rx="28" fill="url(#gBody)" stroke="#7DD3FC" stroke-width="4"/>
+    <rect x="72" y="149" width="56" height="38" rx="14" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="2"/>
+    <circle class="bb-core" cx="100" cy="168" r="11" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/>
+    <circle cx="82" cy="160" r="3.2" fill="#22D3EE"/><circle cx="118" cy="160" r="3.2" fill="#A78BFA"/>
+    <rect x="88" y="126" width="24" height="12" rx="5" fill="#CBD5E1"/>
+    <g class="bb-head">
+      <path d="M100 40V21" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
+      <circle class="bb-bulb" cx="100" cy="15" r="9" fill="#FDE047" stroke="#CA8A04" stroke-width="3"/>
+      <circle cx="40" cy="86" r="13" fill="#A78BFA" stroke="#7C3AED" stroke-width="3"/>
+      <circle cx="160" cy="86" r="13" fill="#A78BFA" stroke="#7C3AED" stroke-width="3"/>
+      <rect x="42" y="38" width="116" height="94" rx="36" fill="url(#gBody)" stroke="#7DD3FC" stroke-width="4"/>
+      <rect x="56" y="53" width="88" height="63" rx="24" fill="url(#gVisor)"/>
+      <path d="M66 62q10-5 22-5" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".35" fill="none"/>
+      <g class="mood m-neutral"><g class="bb-eyes"><ellipse cx="82" cy="82" rx="7.5" ry="10" fill="#67E8F9"/><ellipse cx="118" cy="82" rx="7.5" ry="10" fill="#67E8F9"/></g><path d="M90 101q10 7 20 0" stroke="#67E8F9" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+      <g class="mood m-happy"><path d="M73 86q9-14 18 0M109 86q9-14 18 0" stroke="#67E8F9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M86 97q14 16 28 0z" fill="#67E8F9"/><circle cx="68" cy="99" r="5" fill="#F9A8D4" opacity=".85"/><circle cx="132" cy="99" r="5" fill="#F9A8D4" opacity=".85"/></g>
+      <g class="mood m-think"><g class="bb-eyes"><ellipse cx="87" cy="79" rx="7" ry="9" fill="#67E8F9"/><ellipse cx="121" cy="79" rx="7" ry="9" fill="#67E8F9"/></g><path d="m78 64 15 4" stroke="#67E8F9" stroke-width="3.5" stroke-linecap="round"/><path d="M93 103q7-5 14 0" stroke="#67E8F9" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <text class="mood m-think bb-q" x="168" y="46" font-size="34" font-weight="700" fill="#8B5CF6">?</text>
+  </g>
+</svg>`;
+}
+function roboUtama() {
+  const star = 'M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z';
+  const spk = 'M0-13 3.2-3.2 13 0 3.2 3.2 0 13-3.2 3.2-13 0-3.2-3.2z';
+  return `<svg class="robo" viewBox="0 0 340 400" aria-hidden="true">
+  <ellipse cx="170" cy="384" rx="132" ry="14" fill="#7DD3FC" opacity=".35"/>
+  <g transform="translate(38 70)"><path class="spk" d="${spk}" fill="#FACC15"/></g>
+  <g transform="translate(306 92)"><path class="spk d1" d="${spk}" fill="#A78BFA"/></g>
+  <g transform="translate(26 262)"><path class="spk d2" d="${spk}" fill="#22D3EE"/></g>
+  <g transform="translate(314 270)"><path class="spk d3" d="${spk}" fill="#F472B6"/></g>
+  <g class="whole">
+    <g class="part p1">
+      <rect x="110" y="296" width="20" height="24" rx="6" fill="#A5B4FC"/><rect x="210" y="296" width="20" height="24" rx="6" fill="#A5B4FC"/>
+      <rect x="78" y="312" width="74" height="54" rx="22" fill="#6366F1" stroke="#4338CA" stroke-width="5"/>
+      <rect x="188" y="312" width="74" height="54" rx="22" fill="#6366F1" stroke="#4338CA" stroke-width="5"/>
+      <circle cx="100" cy="339" r="10" fill="#C7D2FE"/><circle cx="130" cy="339" r="10" fill="#C7D2FE"/>
+      <circle cx="210" cy="339" r="10" fill="#C7D2FE"/><circle cx="240" cy="339" r="10" fill="#C7D2FE"/>
+    </g>
+    <g class="part p3">
+      <path d="M90 216 50 172 42 126" fill="none" stroke="#7DD3FC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="42" cy="114" r="18" fill="#FDE047" stroke="#CA8A04" stroke-width="4"/>
+    </g>
+    <g class="part p4">
+      <path d="M250 216 290 172 298 126" fill="none" stroke="#7DD3FC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="298" cy="114" r="18" fill="#FDE047" stroke="#CA8A04" stroke-width="4"/>
+    </g>
+    <g class="part p2">
+      <rect x="74" y="186" width="192" height="122" rx="40" fill="url(#gBody)" stroke="#38BDF8" stroke-width="6"/>
+      <rect x="110" y="208" width="120" height="76" rx="22" fill="url(#gVisor)"/>
+      <path transform="translate(146 222) scale(2)" d="${star}" fill="#FDE047"/>
+      <circle cx="94" cy="208" r="7" fill="#22D3EE"/><circle cx="246" cy="208" r="7" fill="#F472B6"/>
+      <circle cx="90" cy="214" r="13" fill="#A78BFA" stroke="#7C3AED" stroke-width="4"/><circle cx="250" cy="214" r="13" fill="#A78BFA" stroke="#7C3AED" stroke-width="4"/>
+    </g>
+    <g class="part p5">
+      <path d="M170 60V34" stroke="#94A3B8" stroke-width="7" stroke-linecap="round"/>
+      <path class="bulbS" transform="translate(155 6) scale(1.25)" d="${star}" fill="#FDE047" stroke="#CA8A04" stroke-width="1.6"/>
+      <circle cx="86" cy="120" r="18" fill="#A78BFA" stroke="#7C3AED" stroke-width="4"/>
+      <circle cx="254" cy="120" r="18" fill="#A78BFA" stroke="#7C3AED" stroke-width="4"/>
+      <rect x="88" y="56" width="164" height="130" rx="48" fill="url(#gBody)" stroke="#38BDF8" stroke-width="6"/>
+      <rect x="108" y="78" width="124" height="86" rx="30" fill="url(#gVisor)"/>
+      <path d="M134 124q12-18 24 0M182 124q12-18 24 0" stroke="#67E8F9" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M150 136q20 22 40 0z" fill="#67E8F9"/>
+      <circle cx="126" cy="140" r="7" fill="#F9A8D4" opacity=".85"/><circle cx="214" cy="140" r="7" fill="#F9A8D4" opacity=".85"/>
+    </g>
+  </g>
+</svg>`;
+}
+function classArt(k) {
+  if (k === 1) {
+    return `<svg viewBox="0 0 280 118" width="268" height="113" aria-hidden="true">
+      <rect x="10" y="90" width="260" height="16" rx="8" fill="#7C98CC" stroke="#4C68A0" stroke-width="3"/>
+      ${shapeSVG('lingkaran-biru', 54, 'x="20" y="36"')}${shapeSVG('segitiga-kuning', 54, 'x="82" y="36"')}${shapeSVG('lingkaran-biru', 54, 'x="144" y="36"')}
+      <rect x="212" y="40" width="50" height="50" rx="12" fill="#ECFEFF" stroke="#22D3EE" stroke-width="3.5" stroke-dasharray="7 5"/>
+      <text x="237" y="75" text-anchor="middle" font-size="30" font-weight="700" fill="#06B6D4">?</text>
+      ${['A', 'B', 'A', '?'].map((t, i) => `<text x="${47 + i * 62}" y="24" text-anchor="middle" font-size="15" font-weight="700" fill="${['#0EA5E9', '#8B5CF6', '#0EA5E9', '#94A3B8'][i]}">${t}</text>`).join('')}
+    </svg>`;
+  }
+  if (k === 2) {
+    const xs = [32, 98, 164, 230], vals = [2, 4, 6, '?'];
+    return `<svg viewBox="0 0 280 118" width="268" height="113" aria-hidden="true">
+      <rect x="10" y="94" width="260" height="16" rx="8" fill="#7C98CC" stroke="#4C68A0" stroke-width="3"/>
+      ${xs.slice(0, 3).map(x => `<path d="M${x + 6} 50Q${x + 33} 8 ${x + 60} 50" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#mArrow)"/><g transform="translate(${x + 33} 25)"><rect x="-17" y="-11" width="34" height="22" rx="11" fill="#fff" stroke="#8B5CF6" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#6D28D9">+2</text></g>`).join('')}
+      ${xs.map((x, i) => `<g transform="translate(${x - 22} 52)"><rect width="44" height="42" rx="11" fill="${i === 3 ? '#ECFEFF' : '#fff'}" stroke="${i === 3 ? '#22D3EE' : '#38BDF8'}" stroke-width="3.5" ${i === 3 ? 'stroke-dasharray="6 4"' : ''}/><text x="22" y="29" text-anchor="middle" font-size="22" font-weight="700" fill="${i === 3 ? '#06B6D4' : '#0C4A6E'}">${vals[i]}</text></g>`).join('')}
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 280 118" width="268" height="113" aria-hidden="true">
+    ${[0, 1, 2].map(i => `<g transform="translate(${16 + i * 88} 14)"><rect width="76" height="74" rx="12" fill="#ECFEFF" stroke="#22D3EE" stroke-width="3.5"/><path d="M0 12a12 12 0 0 1 12-12h52a12 12 0 0 1 12 12v8H0z" fill="#22D3EE"/><text x="38" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">isi 4</text>${[0, 1, 2, 3].map(j => `<svg class="bat-y" x="${7 + j * 16}" y="30" width="14" height="22"><use href="#sBat"/></svg>`).join('')}</g>`).join('')}
+    <text x="140" y="112" text-anchor="middle" font-size="17" font-weight="700" fill="#A16207">3 kotak × 4 baterai</text>
+  </svg>`;
+}
+function homeBG() {
+  return `<svg class="hb-pipes" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <g fill="none" stroke-linecap="round">
+      <path d="M-30 14H150q28 0 28-28" stroke="#DDD6FE" stroke-width="20"/>
+      <path d="M-30 14H150q28 0 28-28" stroke="#F5F3FF" stroke-width="6"/>
+      <path d="M1310 262H1236q-36 0-36 36v540" stroke="#BAE6FD" stroke-width="20"/>
+      <path d="M1310 262H1236q-36 0-36 36v540" stroke="#F0F9FF" stroke-width="6"/>
+      <path d="M430-30V12q0 26 26 26h160" stroke="#A5F3FC" stroke-width="14"/>
+    </g>
+    <circle cx="96" cy="14" r="15" fill="#C4B5FD"/><circle cx="1200" cy="430" r="15" fill="#7DD3FC"/><circle cx="560" cy="38" r="11" fill="#67E8F9"/>
+  </svg>
+  <svg class="hb-gear a" aria-hidden="true"><use href="#sGear"/></svg>
+  <svg class="hb-gear b" aria-hidden="true"><use href="#sGear"/></svg>
+  <svg class="hb-gear c" aria-hidden="true"><use href="#sGear"/></svg>
+  <span class="hb-spark s1"></span><span class="hb-spark s2"></span><span class="hb-spark s3"></span>`;
+}
+/* =========================================================
+   4. BANK SOAL (5 misi per kelas)
+   Setiap misi: jawaban, 4 opsi, alasan per pengecoh (why),
+   langkah penjelasan (steps), dan catatan saat benar (note).
+   ========================================================= */
+const CLASSES = [
+  {
+    id: 1, name: 'Kelas 1', level: 'Level Pemula',
+    topics: ['Pola bentuk & warna (AB, ABC)', 'Hitungan 1–10: tambah & kurang'],
+    missions: [
+      {
+        type: 'pattern-shapes', machine: 'Mesin Pola', title: 'Pola Warna & Bentuk',
+        prompt: 'Komponen di ban berjalan membentuk pola yang berulang. Komponen apa yang cocok untuk slot kosong?',
+        unit: ['lingkaran-biru', 'segitiga-kuning'],
+        seq: ['lingkaran-biru', 'segitiga-kuning', 'lingkaran-biru', 'segitiga-kuning', 'lingkaran-biru', null],
+        answer: 'segitiga-kuning', options: ['segitiga-kuning', 'lingkaran-biru', 'segitiga-ungu', 'kotak-kuning'],
+        why: {
+          'lingkaran-biru': 'Lingkaran Biru baru saja lewat di posisi ke-5. Pada pola ini, Lingkaran Biru selalu diikuti Segitiga Kuning, tidak pernah muncul dua kali berturut-turut.',
+          'segitiga-ungu': 'Bentuknya sudah benar (segitiga), tapi warnanya ungu. Di pola ini, segitiganya selalu berwarna kuning.',
+          'kotak-kuning': 'Warnanya sudah benar (kuning), tapi bentuknya kotak. Di pola ini, komponen kuning selalu berbentuk segitiga.'
+        },
+        steps: [
+          'Cari bagian yang berulang: <b>Lingkaran Biru → Segitiga Kuning</b>. Itulah satu putaran pola (2 komponen).',
+          'Putarannya terus berulang: biru-kuning, biru-kuning, biru-…',
+          'Posisi ke-5 adalah Lingkaran Biru, jadi posisi ke-6 pasti <b>Segitiga Kuning</b>.'
+        ],
+        note: 'Setelah Lingkaran Biru selalu datang Segitiga Kuning. Itu pola AB!'
+      },
+      {
+        type: 'count-add', machine: 'Mesin Daya', title: 'Gabungkan Baterai', a: 4, b: 3,
+        prompt: 'Mesin butuh daya! Ada 4 baterai biru dan 3 baterai kuning. Kalau digabung, berapa semuanya?',
+        answer: 7, options: [7, 6, 8, 1],
+        why: {
+          6: 'Ada 1 baterai yang terlewat saat menghitung. Tunjuk satu baterai untuk satu angka.',
+          8: 'Ada baterai yang terhitung dua kali. Hitung pelan-pelan: satu baterai, satu angka.',
+          1: '1 adalah hasil 4 − 3 (mengambil). Di misi ini baterainya digabung, jadi kita menambah (+).'
+        },
+        steps: [
+          'Hitung baterai biru: 1, 2, 3, 4. Ada <b>4</b>.',
+          'Lanjutkan menghitung baterai kuning: <b>5, 6, 7</b>.',
+          'Semuanya ada <b>7</b> baterai. Jadi 4 + 3 = 7.'
+        ],
+        note: '4 + 3 = 7. Hitung lanjut dari 4: 5, 6, 7!'
+      },
+      {
+        type: 'pattern-shapes', machine: 'Mesin Pola', title: 'Pola Tiga Komponen (ABC)',
+        prompt: 'Pola ini punya 3 komponen yang berulang. Ada slot kosong di tengah ban. Komponen apa yang hilang?',
+        unit: ['bintang-merah', 'kotak-biru', 'lingkaran-hijau'],
+        seq: ['bintang-merah', 'kotak-biru', 'lingkaran-hijau', 'bintang-merah', null, 'lingkaran-hijau', 'bintang-merah'],
+        answer: 'kotak-biru', options: ['kotak-biru', 'lingkaran-hijau', 'bintang-merah', 'kotak-ungu'],
+        why: {
+          'lingkaran-hijau': 'Lingkaran Hijau datang sesudah Kotak Biru. Kalau slot diisi Lingkaran Hijau, akan ada dua Lingkaran Hijau berurutan di posisi ke-5 dan ke-6.',
+          'bintang-merah': 'Bintang Merah adalah awal setiap putaran, dan sudah ada tepat sebelum slot kosong (posisi ke-4).',
+          'kotak-ungu': 'Bentuknya sudah benar (kotak), tapi warnanya ungu. Di pola ini, kotaknya selalu berwarna biru.'
+        },
+        steps: [
+          'Bagian yang berulang ada 3: <b>Bintang Merah → Kotak Biru → Lingkaran Hijau</b>.',
+          'Putaran ke-2 dimulai di posisi ke-4 dengan Bintang Merah.',
+          'Setelah Bintang Merah selalu datang <b>Kotak Biru</b>. Cek: sesudahnya memang Lingkaran Hijau ✓'
+        ],
+        note: 'Bintang Merah, Kotak Biru, Lingkaran Hijau, lalu berulang lagi!'
+      },
+      {
+        type: 'count-sub', machine: 'Mesin Baut', title: 'Ambil Baut', a: 9, b: 4,
+        prompt: 'Di nampan ada 9 baut. Lengan magnet mengambil 4 baut. Berapa baut yang tersisa di nampan?',
+        answer: 5, options: [5, 4, 6, 3],
+        why: {
+          4: '4 adalah banyak baut yang diambil. Yang ditanya adalah baut yang tersisa di nampan.',
+          6: 'Hampir! Ada 1 baut yang terhitung lebih. Hitung lagi hanya baut yang masih di nampan.',
+          3: 'Hampir! Ada baut di nampan yang belum terhitung. Hitung lagi pelan-pelan.'
+        },
+        steps: [
+          'Mula-mula ada <b>9</b> baut.',
+          'Lengan magnet mengambil <b>4</b> baut (yang dicoret).',
+          'Hitung yang tersisa: 1, 2, 3, 4, 5. Ada <b>5</b> baut. Jadi 9 − 4 = 5.'
+        ],
+        note: '9 − 4 = 5. Masih ada 5 baut di nampan!'
+      },
+      {
+        type: 'meter', machine: 'Tabung Daya', title: 'Isi Tabung Daya', have: 3, target: 8,
+        prompt: 'Mesin butuh 8 baterai agar menyala. Sudah terpasang 3 baterai. Butuh berapa baterai lagi?',
+        answer: 5, options: [5, 4, 6, 8],
+        why: {
+          4: '3 + 4 = 7. Masih kurang 1 lagi untuk mencapai 8.',
+          6: '3 + 6 = 9. Terlalu banyak, melewati target 8.',
+          8: '8 adalah target daya mesin. Yang ditanya: berapa baterai lagi. Kalau ditambah 8, jadinya 3 + 8 = 11, terlalu banyak!'
+        },
+        steps: [
+          'Tabung daya punya <b>8</b> sel. Sudah terisi <b>3</b>.',
+          'Hitung maju dari 3 sampai 8: <b>4, 5, 6, 7, 8</b>. Ada 5 langkah.',
+          'Jadi butuh <b>5</b> baterai lagi. Cek: 3 + 5 = 8 ✓'
+        ],
+        note: '3 + 5 = 8. Tabung daya penuh!'
+      }
+    ]
+  },
+  {
+    id: 2, name: 'Kelas 2', level: 'Level Perakitan',
+    topics: ['Pola bilangan loncat (+2, +5, +10)', 'Hitungan 10–50 & angka hilang'],
+    missions: [
+      {
+        type: 'number-pattern', machine: 'Mesin Angka', title: 'Loncat +2', seq: [4, 6, 8, null, 12], step: 2,
+        prompt: 'Baterai angka di ban berjalan mengikuti pola loncat. Angka berapa yang hilang?',
+        answer: 10, options: [10, 9, 11, 14],
+        why: {
+          9: '8 + 1 = 9. Loncatannya hanya +1, padahal polanya loncat +2.',
+          11: '8 + 3 = 11. Loncatannya terlalu besar, lalu dari 11 ke 12 hanya +1. Loncatannya jadi tidak sama.',
+          14: '14 adalah angka sesudah 12. Slot kosong berada di antara 8 dan 12.'
+        },
+        steps: [
+          'Lihat loncatannya: 4 ke 6 (<b>+2</b>), 6 ke 8 (<b>+2</b>).',
+          'Setiap langkah bertambah 2. Jadi 8 + 2 = <b>10</b>.',
+          'Cek: 10 + 2 = 12 ✓ cocok dengan angka sesudahnya.'
+        ],
+        note: 'Loncat +2: 4, 6, 8, 10, 12!'
+      },
+      {
+        type: 'pv-add', machine: 'Mesin Gabung Daya', title: 'Gabung Daya Dua Angka', a: 14, b: 12,
+        prompt: 'Gabungkan daya dua kelompok baterai: 14 + 12. Berapa totalnya?',
+        answer: 26, options: [26, 24, 16, 25],
+        why: {
+          24: '24 = 14 + 10. Satuan 2 dari angka 12 belum ditambahkan.',
+          16: '16 = 14 + 2. Puluhan 10 dari angka 12 belum ditambahkan.',
+          25: 'Hampir! Coba hitung ulang satuannya: 4 + 2 = 6, bukan 5.'
+        },
+        steps: [
+          'Pisahkan puluhan dan satuan: 14 = 10 + 4, dan 12 = 10 + 2.',
+          'Puluhan: 10 + 10 = <b>20</b>. Satuan: 4 + 2 = <b>6</b>.',
+          'Gabungkan: 20 + 6 = <b>26</b>. Jadi 14 + 12 = 26.'
+        ],
+        note: 'Puluhan 10 + 10 = 20, satuan 4 + 2 = 6. Totalnya 26!'
+      },
+      {
+        type: 'number-pattern', machine: 'Mesin Angka', title: 'Loncat +5', seq: [10, 15, null, 25, 30], step: 5,
+        prompt: 'Baterai angka ini meloncat dengan jumlah yang sama. Isi angka yang hilang!',
+        answer: 20, options: [20, 16, 18, 35],
+        why: {
+          16: '15 + 1 = 16. Loncatannya hanya +1, padahal polanya loncat +5.',
+          18: '15 + 3 = 18. Loncatannya terlalu kecil, polanya +5.',
+          35: '35 adalah angka sesudah 30. Slot kosong berada di antara 15 dan 25.'
+        },
+        steps: [
+          'Lihat loncatannya: 10 ke 15 (<b>+5</b>).',
+          'Lanjutkan pola: 15 + 5 = <b>20</b>.',
+          'Cek: 20 + 5 = 25 ✓ dan 25 + 5 = 30 ✓'
+        ],
+        note: 'Loncat +5: 10, 15, 20, 25, 30!'
+      },
+      {
+        type: 'balance', machine: 'Timbangan Daya', title: 'Seimbangkan Timbangan', base: 15, target: 25,
+        prompt: 'Daya kiri harus sama dengan daya kanan. 15 + ? = 25. Komponen berapa yang hilang?',
+        answer: 10, options: [10, 40, 5, 20],
+        why: {
+          40: '40 = 15 + 25. Kita bukan menjumlahkan kedua sisi, tapi mencari angka yang ditambahkan ke 15 agar hasilnya 25. (15 + 40 = 55, terlalu berat!)',
+          5: '15 + 5 = 20. Masih kurang 5 lagi untuk mencapai 25.',
+          20: '15 + 20 = 35. Terlalu banyak, melewati 25!'
+        },
+        steps: [
+          'Kita cari: 15 + <b>?</b> = 25.',
+          '15 = 1 puluhan + 5 satuan. 25 = 2 puluhan + 5 satuan. Satuannya sama, puluhannya kurang 1.',
+          '1 puluhan = <b>10</b>. Cek: 15 + 10 = 25 ✓ timbangan seimbang!'
+        ],
+        note: '15 + 10 = 25. Timbangan seimbang!'
+      },
+      {
+        type: 'pv-sub', machine: 'Mesin Pakai Daya', title: 'Kurangi Daya', a: 36, b: 14,
+        prompt: 'Ada daya 36. Mesin memakai 14 (yang dicoret). Berapa daya yang tersisa? 36 − 14 = ?',
+        answer: 22, options: [22, 50, 32, 26],
+        why: {
+          50: '50 = 36 + 14 (ditambah). Di misi ini daya dipakai, jadi kita mengurangi (−).',
+          32: '32 = 36 − 4. Baru satuannya yang dikurangi, puluhan 10 belum dikurangi.',
+          26: '26 = 36 − 10. Baru puluhannya yang dikurangi, satuan 4 belum dikurangi.'
+        },
+        steps: [
+          'Pisahkan: 36 = 30 + 6, dan 14 = 10 + 4.',
+          'Puluhan: 30 − 10 = <b>20</b>. Satuan: 6 − 4 = <b>2</b>.',
+          'Gabungkan: 20 + 2 = <b>22</b>. Cek: 22 + 14 = 36 ✓'
+        ],
+        note: '30 − 10 = 20 dan 6 − 4 = 2. Sisanya 22!'
+      }
+    ]
+  },
+  {
+    id: 3, name: 'Kelas 3', level: 'Level Insinyur',
+    topics: ['Pola kombinasi (+3, +4, −3)', 'Logika perkalian dasar'],
+    missions: [
+      {
+        type: 'number-pattern', machine: 'Mesin Angka', title: 'Pola Naik +4', seq: [6, 10, 14, null, 22], step: 4,
+        prompt: 'Angka di ban berjalan naik dengan pola tetap. Angka berapa yang hilang?',
+        answer: 18, options: [18, 16, 20, 26],
+        why: {
+          16: '14 + 2 = 16. Loncatannya terlalu kecil, polanya +4.',
+          20: '14 + 6 = 20. Loncatannya terlalu besar, lalu dari 20 ke 22 hanya +2.',
+          26: '26 adalah angka sesudah 22. Slot kosong berada di antara 14 dan 22.'
+        },
+        steps: [
+          'Lihat loncatannya: 6 ke 10 (<b>+4</b>), 10 ke 14 (<b>+4</b>).',
+          'Setiap langkah bertambah 4. Jadi 14 + 4 = <b>18</b>.',
+          'Cek: 18 + 4 = 22 ✓'
+        ],
+        note: 'Pola +4: 6, 10, 14, 18, 22!'
+      },
+      {
+        type: 'groups-mult', machine: 'Mesin Perakit', title: 'Baterai untuk Para Robot', groups: 4, each: 3,
+        prompt: 'Ada 4 robot. Setiap robot butuh 3 baterai. Berapa baterai yang dibutuhkan semuanya? 4 × 3 = ?',
+        answer: 12, options: [12, 7, 9, 16],
+        why: {
+          7: '7 = 4 + 3. Padahal setiap robot butuh 3 baterai, jadi angka 3 dijumlahkan sebanyak 4 kali.',
+          9: '9 = 3 + 3 + 3. Itu baru untuk 3 robot. Masih ada 1 robot lagi!',
+          16: '16 = 4 × 4. Padahal setiap robot hanya butuh 3 baterai, bukan 4.'
+        },
+        steps: [
+          '4 × 3 artinya <b>4 kelompok</b>, masing-masing berisi <b>3</b>.',
+          'Jumlahkan berulang: 3 + 3 + 3 + 3.',
+          '3, lalu 6, lalu 9, lalu <b>12</b>. Jadi 4 × 3 = 12.'
+        ],
+        note: '3 + 3 + 3 + 3 = 12. Jadi 4 × 3 = 12!'
+      },
+      {
+        type: 'number-pattern', machine: 'Mesin Angka', title: 'Pola Turun −3', seq: [27, 24, 21, null, 15], step: -3,
+        prompt: 'Kali ini angkanya turun dengan pola tetap. Angka berapa yang hilang?',
+        answer: 18, options: [18, 20, 12, 24],
+        why: {
+          20: '21 − 1 = 20. Turunnya terlalu sedikit, polanya turun 3.',
+          12: '12 adalah angka sesudah 15. Slot kosong berada di antara 21 dan 15.',
+          24: '21 + 3 = 24. Arahnya terbalik! Polanya turun (−3), bukan naik.'
+        },
+        steps: [
+          'Lihat perubahannya: 27 ke 24 (<b>−3</b>), 24 ke 21 (<b>−3</b>).',
+          'Setiap langkah berkurang 3. Jadi 21 − 3 = <b>18</b>.',
+          'Cek: 18 − 3 = 15 ✓'
+        ],
+        note: 'Turun −3: 27, 24, 21, 18, 15!'
+      },
+      {
+        type: 'mixed', machine: 'Mesin Paket', title: 'Paket dan Satuan', groups: 2, each: 5, extra: 4,
+        prompt: 'Ada 2 kotak paket, masing-masing berisi 5 baterai, ditambah 4 baterai satuan. (2 × 5) + 4 = ?',
+        answer: 14, options: [14, 11, 18, 10],
+        why: {
+          11: '11 = 2 + 5 + 4. Padahal 2 × 5 artinya 2 kotak yang masing-masing berisi 5, yaitu 5 + 5.',
+          18: '18 = 2 × 9. Sepertinya 4 baterai satuan ikut dimasukkan ke setiap kotak. Padahal 4 baterai itu hanya ditambahkan sekali.',
+          10: '10 baru hasil 2 × 5. Jangan lupa tambahkan 4 baterai satuan!'
+        },
+        steps: [
+          'Kerjakan yang di dalam kurung dulu: 2 × 5 = 5 + 5 = <b>10</b>.',
+          'Lalu tambahkan baterai satuan: 10 + 4 = <b>14</b>.',
+          'Jadi (2 × 5) + 4 = 14.'
+        ],
+        note: '5 + 5 = 10, lalu 10 + 4 = 14!'
+      },
+      {
+        type: 'pair-pattern', machine: 'Kode Robot Utama', title: 'Kode Robot Utama',
+        syms: ['gear', 'zap'], start: 3, step: 3,
+        seq: ['gear-3', 'zap-6', 'gear-9', 'zap-12', 'gear-15', null],
+        prompt: 'Kode penyala Robot Utama punya 2 pola sekaligus: simbol dan angka. Pasangan mana yang melengkapi kode?',
+        answer: 'zap-18', options: ['zap-18', 'gear-18', 'zap-16', 'gear-21'],
+        why: {
+          'gear-18': 'Angkanya sudah benar (18), tapi simbolnya keliru. Simbolnya bergantian: Roda Gigi, Petir, Roda Gigi, … Setelah Roda Gigi harus Petir.',
+          'zap-16': 'Simbolnya sudah benar (Petir), tapi angkanya keliru. 15 + 1 = 16, padahal angkanya naik 3 setiap langkah.',
+          'gear-21': 'Simbol dan angkanya keliru. Setelah Roda Gigi harus Petir, dan 15 + 3 = 18, bukan 21.'
+        },
+        steps: [
+          'Pola simbol (AB): Roda Gigi, Petir, Roda Gigi, Petir, Roda Gigi. Berikutnya <b>Petir</b>.',
+          'Pola angka (+3): 3, 6, 9, 12, 15. Berikutnya 15 + 3 = <b>18</b>.',
+          'Gabungkan keduanya: <b>Petir 18</b>. Robot Utama menyala!'
+        ],
+        note: 'Simbol bergantian dan angka naik 3: Petir 18!'
+      }
+    ]
+  }
+];
+const CLS = id => CLASSES.find(c => c.id === id);
+const kindOf = m => (m.type === 'pattern-shapes' ? 'shape' : m.type === 'pair-pattern' ? 'pair' : 'num');
+
+/* Validasi otomatis: kunci jawaban dihitung ulang dari parameter soal */
+function computeAnswer(m) {
+  switch (m.type) {
+    case 'pattern-shapes': return m.unit[m.seq.indexOf(null) % m.unit.length];
+    case 'number-pattern': return m.seq[0] + m.seq.indexOf(null) * m.step;
+    case 'pair-pattern': { const i = m.seq.indexOf(null); return m.syms[i % m.syms.length] + '-' + (m.start + i * m.step); }
+    case 'count-add': case 'pv-add': return m.a + m.b;
+    case 'count-sub': case 'pv-sub': return m.a - m.b;
+    case 'meter': return m.target - m.have;
+    case 'balance': return m.target - m.base;
+    case 'groups-mult': return m.groups * m.each;
+    case 'mixed': return m.groups * m.each + m.extra;
+  }
+  return undefined;
+}
+function checkSeq(m) {
+  if (!m.seq) return '';
+  if (m.seq.filter(v => v === null).length !== 1) return 'harus tepat 1 slot kosong';
+  for (let i = 0; i < m.seq.length; i++) {
+    const v = m.seq[i]; if (v === null) continue;
+    let exp;
+    if (m.type === 'pattern-shapes') exp = m.unit[i % m.unit.length];
+    else if (m.type === 'number-pattern') exp = m.seq[0] + i * m.step;
+    else if (m.type === 'pair-pattern') exp = m.syms[i % m.syms.length] + '-' + (m.start + i * m.step);
+    if (v !== exp) return `urutan posisi ${i + 1} tidak konsisten (${v} ≠ ${exp})`;
+  }
+  return '';
+}
+function validateData() {
+  const errs = [];
+  CLASSES.forEach(c => c.missions.forEach((m, i) => {
+    const tag = `Kelas ${c.id} Misi ${i + 1}`;
+    if (!m.options.includes(m.answer)) errs.push(`${tag}: jawaban tidak ada di opsi`);
+    if (new Set(m.options.map(String)).size !== m.options.length) errs.push(`${tag}: ada opsi ganda`);
+    if (m.options.length !== 4) errs.push(`${tag}: jumlah opsi bukan 4`);
+    m.options.forEach(o => { if (o !== m.answer && !(m.why && m.why[o])) errs.push(`${tag}: alasan untuk opsi ${o} belum ada`); });
+    if (m.why && Object.keys(m.why).some(k => k === String(m.answer))) errs.push(`${tag}: kunci jawaban punya alasan salah`);
+    const got = computeAnswer(m);
+    if (got !== m.answer) errs.push(`${tag}: hasil hitung ${got} ≠ kunci ${m.answer}`);
+    const se = checkSeq(m); if (se) errs.push(`${tag}: ${se}`);
+    if (!m.steps || m.steps.length < 2) errs.push(`${tag}: langkah penjelasan kurang`);
+  }));
+  return errs;
+}
+/* =========================================================
+   5. NAVIGASI, PENYIMPANAN BINTANG, MODAL, KONFETI
+   ========================================================= */
+const App = {
+  scale: 1, H: 720, nav: 0, cur: 'home',
+  go(name) {
+    this.nav++;
+    ScreenT.clearAll(); ModT.clearAll();
+    Drag.cancel(); Modal.close(); Confetti.clear();
+    $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + name));
+    this.cur = name;
+  },
+  home() { this.go('home'); Home.refresh(); }
+};
+const Best = {
+  data: {},
+  load() { try { this.data = JSON.parse(localStorage.getItem('robocraft-best') || '{}') || {}; } catch (e) { this.data = {}; } },
+  get(id) { return this.data[id] || 0; },
+  save(id, s) { if ((this.data[id] || 0) < s) { this.data[id] = s; try { localStorage.setItem('robocraft-best', JSON.stringify(this.data)); } catch (e) { /* abaikan */ } } }
+};
+const Modal = {
+  open(html) {
+    const L = $('#modal-layer'); L.innerHTML = `<div class="backdrop">${html}</div>`;
+    const f = L.querySelector('[data-autofocus]'); if (f) setTimeout(() => { if (f.isConnected) f.focus({ preventScroll: true }); }, 60);
+  },
+  close() { const L = $('#modal-layer'); if (L) L.innerHTML = ''; },
+  isOpen() { return !!$('#modal-layer').firstElementChild; }
+};
+const Confetti = {
+  el: null,
+  burst(host) {
+    this.clear();
+    const c = document.createElement('div'); c.className = 'confetti';
+    const cols = ['#38BDF8', '#A78BFA', '#FACC15', '#34D399', '#F472B6', '#22D3EE'];
+    let s = '';
+    for (let i = 0; i < 70; i++) {
+      const w = 8 + rnd(8), h = 10 + rnd(10);
+      s += `<i style="left:${rnd(100)}%;width:${w}px;height:${h}px;background:${cols[i % cols.length]};border-radius:${i % 3 === 0 ? '50%' : '3px'};animation-duration:${(2.8 + Math.random() * 2.6).toFixed(2)}s;animation-delay:${(Math.random() * 1.8).toFixed(2)}s;--r:${rnd(360)}deg"></i>`;
+    }
+    c.innerHTML = s; host.appendChild(c); this.el = c;
+  },
+  clear() { if (this.el) { this.el.remove(); this.el = null; } }
+};
+function fit() {
+  const vw = window.innerWidth || 1280, vh = window.innerHeight || 720;
+  const H = Math.round(Math.min(800, Math.max(720, 1280 * vh / vw)));
+  const s = Math.min(vw / 1280, vh / H);
+  const st = $('#stage');
+  st.style.height = H + 'px';
+  st.style.transform = `translate(-50%,-50%) scale(${s})`;
+  App.scale = s; App.H = H;
+}
+
+/* =========================================================
+   6. BERANDA
+   ========================================================= */
+const Home = {
+  init() {
+    $('#home-bg').innerHTML = homeBG();
+    const cards = $('#class-cards');
+    cards.innerHTML = CLASSES.map(c => `<button class="ccard k${c.id}" type="button" data-cls="${c.id}" aria-label="Mulai ${c.name}, ${c.level}">
+      <span class="cc-head"><span class="cc-level">${c.level}</span><span class="cc-stars" data-stars="${c.id}"></span></span>
+      <span class="cc-art">${classArt(c.id)}</span>
+      <span class="cc-body"><span class="cc-name">${c.name}</span><span class="cc-topics">${c.topics.map(t => `<span>${IC.check}${t}</span>`).join('')}</span>
+        <span class="cc-foot"><span class="cc-meta"><span>${IC.book}2 materi lab</span><span>${IC.gear}${c.missions.length} misi</span></span><span class="cc-go">Mulai belajar ${IC.play}</span></span></span>
+    </button>`).join('');
+    cards.addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (!b) return; SFX.click(); Lab.open(+b.dataset.cls); });
+    this.refresh();
+  },
+  refresh() {
+    CLASSES.forEach(c => {
+      const s = Best.get(c.id), el = $(`[data-stars="${c.id}"]`);
+      if (el) { el.innerHTML = times(3, i => `<span class="${i < s ? 'on' : ''}">${IC.star}</span>`); el.setAttribute('aria-label', `Bintang terbaik: ${s} dari 3`); }
+    });
+  }
+};
+
+/* =========================================================
+   7. LAB BELAJAR: 2 modul interaktif per kelas
+   ========================================================= */
+function segHTML(items, cur, attr) { return `<div class="seg" role="group">${items.map(([v, label]) => `<button class="seg-btn ${String(v) === String(cur) ? 'on' : ''}" type="button" data-${attr}="${v}">${label}</button>`).join('')}</div>`; }
+function stepperHTML(label, val, act) { return `<div class="stepper"><span class="st-label">${label}</span><button class="st-btn" type="button" data-act="${act}-" aria-label="Kurangi ${label}">−</button><b class="st-val" data-val="${act}">${val}</b><button class="st-btn" type="button" data-act="${act}+" aria-label="Tambah ${label}">+</button></div>`; }
+function setSeg(root, attr, val) { $$(`[data-${attr}]`, root).forEach(b => b.classList.toggle('on', b.getAttribute('data-' + attr) === String(val))); }
+function beltHTML() { return '<div class="belt"><span class="roller l"></span><span class="roller r"></span></div>'; }
+
+/* ---- Kelas 1, Modul 1: Pola AB & ABC ---- */
+const LAB_PATTERN_1 = {
+  tab: 'Pola Urutan', title: 'Pola Urutan', sub: 'Pola warna & bentuk AB dan ABC',
+  tasks: [{ id: 'ab', t: 'Kirim 4 komponen di <b>Pola AB</b>' }, { id: 'abc', t: 'Kirim 3 komponen di <b>Pola ABC</b>' }, { id: 'guess', t: 'Tebak 1 komponen berikutnya dengan benar' }],
+  intro: 'Halo! <b>Pola</b> adalah urutan yang terus <b>berulang</b>. Tekan <b>Kirim komponen</b> dan lihat ban berjalan!',
+  mount(root, ctx) {
+    const P = { AB: ['kotak-merah', 'lingkaran-biru'], ABC: ['segitiga-hijau', 'kotak-kuning', 'lingkaran-ungu'] };
+    const LET = 'ABC', MAX = 8;
+    let mode = 'AB', items = [];
+    const cnt = { AB: 0, ABC: 0 };
+    root.innerHTML = `
+      <div class="sim-row">${segHTML([['AB', 'Pola AB'], ['ABC', 'Pola ABC']], mode, 'mode')}
+        <div class="unit-box"><span class="unit-lbl">Satuan pola</span><div class="unit-items"></div></div></div>
+      <div class="beltline lab-belt"><div class="lab-row"></div>${beltHTML()}</div>
+      <div class="guess-area" hidden></div>
+      <div class="sim-actions">
+        <button class="btn" type="button" data-act="add">${IC.send} Kirim komponen</button>
+        <button class="btn purple" type="button" data-act="guess">${IC.bulb} Tebak berikutnya</button>
+        <button class="btn ghost" type="button" data-act="clear">${IC.reset} Kosongkan</button>
+      </div>`;
+    const unitEl = $('.unit-items', root), rowEl = $('.lab-row', root), guessEl = $('.guess-area', root);
+    const addBtn = $('[data-act="add"]', root), guessBtn = $('[data-act="guess"]', root);
+    const letters = L => LET.slice(0, L).split('').join('-');
+    function renderUnit() { unitEl.innerHTML = P[mode].map((k, i) => `<span class="unit-item"><span class="tag t${i}">${LET[i]}</span>${shapeSVG(k, 36)}</span>`).join('<span class="unit-arrow">›</span>'); }
+    function render(newIdx = -1) {
+      const L = P[mode].length;
+      rowEl.innerHTML = items.map((k, i) => `<span class="lb-cell r${Math.floor(i / L) % 2} ${i === newIdx ? 'new' : ''}"><span class="tag t${i % L}">${LET[i % L]}</span><span class="lb-item">${shapeSVG(k, 50)}</span></span>`).join('') +
+        (items.length < MAX ? '<span class="lb-cell"><span class="tag ghost">?</span><span class="lb-item ghost">?</span></span>' : '');
+      addBtn.disabled = items.length >= MAX;
+      guessBtn.disabled = items.length < 2 || items.length >= MAX;
+    }
+    function closeGuess() { guessEl.hidden = true; guessEl.innerHTML = ''; }
+    function add(fromGuess) {
+      if (items.length >= MAX) return;
+      const u = P[mode], L = u.length;
+      items.push(u[items.length % L]); cnt[mode]++;
+      render(items.length - 1); SFX.pop();
+      if (!fromGuess) {
+        closeGuess();
+        const n = items.length, pos = (n - 1) % L, last = items[n - 1];
+        let msg;
+        if (n >= MAX) msg = 'Ban sudah penuh! Lihat, polanya terus berulang. Tekan <b>Kosongkan</b> untuk mulai lagi.';
+        else if (n <= L) msg = `Komponen <b>${LET[pos]}</b> masuk: ${shapeName(last)}.` + (n === L ? ` ${letters(L)} adalah satu <b>putaran pola</b>!` : ' Tekan <b>Kirim</b> lagi!');
+        else if (pos === 0) msg = `Kembali ke <b>A</b>! Pola mengulang dari awal: ${letters(L)}, ${letters(L)}, …`;
+        else msg = `Urutannya ${letters(L)}, lalu berulang lagi. Coba tekan <b>Tebak berikutnya</b>!`;
+        ctx.say(msg, n > L ? 'happy' : 'neutral');
+      }
+      if (cnt.AB >= 4) ctx.done('ab');
+      if (cnt.ABC >= 3) ctx.done('abc');
+    }
+    function openGuess() {
+      if (items.length < 2 || items.length >= MAX) return;
+      const u = P[mode];
+      guessEl.hidden = false;
+      guessEl.innerHTML = `<span class="g-q">Komponen ke-${items.length + 1} adalah…</span>` + shuffle(u).map(k => `<button class="g-chip" type="button" data-k="${k}">${shapeSVG(k, 34)}<span>${shapeName(k)}</span></button>`).join('');
+      ctx.say(`Komponen terakhir: <b>${shapeName(items[items.length - 1])}</b> (label ${LET[(items.length - 1) % u.length]}). Komponen apa yang datang berikutnya?`, 'think');
+    }
+    function pick(k, btn) {
+      const u = P[mode], L = u.length, right = u[items.length % L];
+      if (k === right) {
+        const prev = items[items.length - 1];
+        closeGuess(); add(true); SFX.correct();
+        ctx.say(`Tepat sekali! Setelah <b>${shapeName(prev)}</b> selalu datang <b>${shapeName(right)}</b>.`, 'happy');
+        ctx.done('guess');
+      } else {
+        SFX.wrong(); btn.disabled = true; restartAnim(btn, 'shake');
+        ctx.say(`Belum tepat. Ingat urutannya: ${letters(L)}, lalu berulang. Komponen terakhir berlabel <b>${LET[(items.length - 1) % L]}</b>, jadi berikutnya label <b>${LET[items.length % L]}</b>.`, 'think');
+      }
+    }
+    function setMode(m) {
+      mode = m; items = []; setSeg(root, 'mode', m); renderUnit(); render(); closeGuess();
+      ctx.say(m === 'AB' ? 'Pola <b>AB</b>: 2 komponen yang bergantian, A-B, A-B, … Tekan <b>Kirim komponen</b>!' : 'Pola <b>ABC</b>: 3 komponen yang berulang, A-B-C, lalu kembali ke A. Tekan <b>Kirim komponen</b>!', 'neutral');
+    }
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.mode) { if (b.dataset.mode !== mode) { SFX.click(); setMode(b.dataset.mode); } return; }
+      if (b.dataset.k) { pick(b.dataset.k, b); return; }
+      const a = b.dataset.act;
+      if (a === 'add') add(false);
+      else if (a === 'guess') { SFX.click(); openGuess(); }
+      else if (a === 'clear') { SFX.back(); items = []; render(); closeGuess(); ctx.say('Ban kosong. Tekan <b>Kirim komponen</b> untuk mulai lagi!', 'neutral'); }
+    });
+    renderUnit(); render();
+  }
+};
+
+/* ---- Kelas 1, Modul 2: Tambah & kurang baterai (1–10) ---- */
+const LAB_COUNT_1 = {
+  tab: 'Hitungan', title: 'Hitungan Sederhana', sub: 'Menggabungkan dan mengambil baterai (1–10)',
+  tasks: [{ id: 'add', t: 'Tambah 2 baterai di mode <b>Gabung</b>' }, { id: 'sub', t: 'Ambil 2 baterai di mode <b>Ambil</b>' }, { id: 'count', t: 'Tekan <b>Hitung satu per satu</b>' }],
+  intro: 'Ayo berhitung dengan baterai! <b>Menambah</b> artinya menggabungkan. Tekan <b>Tambah 1 baterai</b>!',
+  mount(root, ctx) {
+    let mode = 'plus', a = 3, b = 0, n = 7, t = 0, counting = false, counted = false, adds = 0, takes = 0;
+    root.innerHTML = `
+      <div class="sim-row">${segHTML([['plus', '+ Gabung (tambah)'], ['minus', '− Ambil (kurang)']], mode, 'mode')}${stepperHTML('Baterai awal', a, 's')}</div>
+      <div class="tenframe"></div>
+      <div class="cnt-eq"></div>
+      <div class="sim-actions"><button class="btn" type="button" data-act="op"></button><button class="btn purple" type="button" data-act="count">${IC.play} Hitung satu per satu</button><button class="btn ghost" type="button" data-act="reset">${IC.reset} Ulang</button></div>`;
+    const tf = $('.tenframe', root), eq = $('.cnt-eq', root), stVal = $('[data-val="s"]', root);
+    const opBtn = $('[data-act="op"]', root), cntBtn = $('[data-act="count"]', root), resetBtn = $('[data-act="reset"]', root);
+    const sMinus = $('[data-act="s-"]', root), sPlus = $('[data-act="s+"]', root);
+    function cellsHTML() {
+      let s = '';
+      for (let i = 0; i < 10; i++) {
+        let inner = '', cls = '';
+        if (mode === 'plus') { if (i < a) { inner = batIcon('bat-b', 38); cls = 'full'; } else if (i < a + b) { inner = batIcon('bat-y', 38); cls = 'full add'; } }
+        else if (i < n - t) { inner = batIcon('bat-y', 38); cls = 'full'; }
+        else if (i < n) { inner = batIcon('bat-y', 38); cls = 'full gone'; }
+        s += `<span class="tf-cell ${cls}">${inner}<em class="cnt"></em></span>`;
+      }
+      return s;
+    }
+    function eqHTML() {
+      const res = mode === 'plus' ? a + b : n - t, r = counted ? res : '?';
+      return mode === 'plus'
+        ? `<span class="ce-n blue">${a}</span><span class="ce-op">+</span><span class="ce-n yel">${b}</span><span class="ce-op">=</span><span class="ce-n res ${counted ? 'show' : ''}">${r}</span>`
+        : `<span class="ce-n yel">${n}</span><span class="ce-op">−</span><span class="ce-n red">${t}</span><span class="ce-op">=</span><span class="ce-n res ${counted ? 'show' : ''}">${r}</span>`;
+    }
+    function controls() {
+      opBtn.innerHTML = mode === 'plus' ? '+ Tambah 1 baterai' : '− Ambil 1 baterai';
+      opBtn.disabled = counting || (mode === 'plus' ? a + b >= 10 : t >= n - 1);
+      cntBtn.disabled = counting; resetBtn.disabled = counting;
+      stVal.textContent = mode === 'plus' ? a : n;
+      sMinus.disabled = counting || (mode === 'plus' ? a <= 1 : n <= 2);
+      sPlus.disabled = counting || (mode === 'plus' ? a >= 9 : n >= 10);
+      $$('.seg-btn', root).forEach(x => { x.disabled = counting; });
+    }
+    function render(popIdx = -1) { tf.innerHTML = cellsHTML(); if (popIdx >= 0 && tf.children[popIdx]) tf.children[popIdx].classList.add('pop'); eq.innerHTML = eqHTML(); controls(); }
+    function op() {
+      if (counting) return;
+      counted = false;
+      if (mode === 'plus') {
+        if (a + b >= 10) { ctx.say('Rak sudah penuh: 10 baterai! Tekan <b>Ulang</b> untuk mencoba lagi.', 'think'); return; }
+        b++; adds++; render(a + b - 1); SFX.pop();
+        ctx.say(`${a} baterai biru + ${b} baterai kuning. Berapa semuanya? Tekan <b>Hitung satu per satu</b>!`, 'think');
+        if (adds >= 2) ctx.done('add');
+      } else {
+        if (t >= n - 1) { ctx.say('Sisakan minimal 1 baterai, ya! Tekan <b>Hitung satu per satu</b>.', 'think'); return; }
+        t++; takes++; render(); SFX.back();
+        ctx.say(`Tadi ada ${n} baterai, diambil ${t}. Berapa yang <b>tersisa</b>? Tekan <b>Hitung satu per satu</b>!`, 'think');
+        if (takes >= 2) ctx.done('sub');
+      }
+    }
+    function count() {
+      if (counting) return;
+      counting = true; counted = false; render();
+      const total = mode === 'plus' ? a + b : n - t, cells = tf.children, said = [];
+      for (let k = 0; k < total; k++) {
+        ctx.T.set(() => {
+          const c = cells[k]; if (!c) return;
+          c.classList.add('counted'); c.querySelector('.cnt').textContent = k + 1;
+          SFX.tick(k); said.push(k + 1); ctx.say(`Ayo hitung: ${said.join(', ')}…`, 'think');
+        }, 250 + k * 430);
+      }
+      ctx.T.set(() => {
+        counting = false; counted = true; eq.innerHTML = eqHTML(); controls(); SFX.correct();
+        ctx.say(mode === 'plus' ? `Semuanya ada <b>${total}</b> baterai! Jadi ${a} + ${b} = <b>${total}</b>.` : `Tersisa <b>${total}</b> baterai! Jadi ${n} − ${t} = <b>${total}</b>.`, 'happy');
+        ctx.done('count');
+      }, 250 + total * 430 + 120);
+    }
+    function setMode(m) {
+      if (counting) return;
+      mode = m; counted = false; b = 0; t = 0; setSeg(root, 'mode', m); render();
+      ctx.say(m === 'plus' ? `Mode <b>Gabung</b>: ada ${a} baterai biru. Tekan <b>Tambah 1 baterai</b>!` : `Mode <b>Ambil</b>: mengurangi artinya <b>mengambil</b>. Ada ${n} baterai. Tekan <b>Ambil 1 baterai</b>!`, 'neutral');
+    }
+    function stepStart(d) {
+      if (counting) return; counted = false;
+      if (mode === 'plus') { a = Math.max(1, Math.min(9, a + d)); b = 0; } else { n = Math.max(2, Math.min(10, n + d)); t = 0; }
+      render(); SFX.click();
+      ctx.say(mode === 'plus' ? `Baterai awal: <b>${a}</b>. Sekarang tambahkan baterai kuning!` : `Baterai awal: <b>${n}</b>. Sekarang coba ambil beberapa!`, 'neutral');
+    }
+    root.addEventListener('click', e => {
+      const btn = e.target.closest('button'); if (!btn || btn.disabled) return;
+      if (btn.dataset.mode) { if (btn.dataset.mode !== mode) { SFX.click(); setMode(btn.dataset.mode); } return; }
+      switch (btn.dataset.act) {
+        case 'op': op(); break;
+        case 'count': count(); break;
+        case 'reset': SFX.back(); counted = false; b = 0; t = 0; render(); ctx.say('Rak diulang. Ayo coba lagi!', 'neutral'); break;
+        case 's-': stepStart(-1); break;
+        case 's+': stepStart(1); break;
+      }
+    });
+    render();
+  }
+};
+
+/* ---- Simulasi ban angka 0–50 dengan loncatan (dipakai Kelas 2 & 3) ---- */
+function numberLineSim(host, ctx, cfg) {
+  const MIN = 0, X0 = 30, SPAN = 820;
+  let step = cfg.steps[0], start = cfg.defStart[step], cur = start, visited = [start], arcs = [], busy = false;
+  let MAX = 50, U = SPAN / 50;
+  /* Ban angka "memperbesar" sesuai loncatan: +2 cukup 0–20 agar angka yang dilompati terlihat jelas */
+  function calcRange() {
+    MAX = step > 0 ? Math.min(50, Math.max(20, Math.ceil((start + step * 9) / 10) * 10)) : Math.min(50, Math.max(20, Math.ceil(start / 10) * 10));
+    U = SPAN / MAX;
+  }
+  calcRange();
+  host.innerHTML = `
+    <div class="sim-row">${segHTML(cfg.steps.map(s => [s, 'Loncat ' + fmtStep(s)]), step, 'step')}${stepperHTML('Angka awal', start, 'st')}</div>
+    <div class="nl-card"><svg class="nl" viewBox="0 -26 880 204" role="img" aria-label="Ban angka"></svg></div>
+    <div class="seq-chips"></div>
+    <div class="guess-area" hidden></div>
+    <div class="sim-actions"><button class="btn" type="button" data-act="hop">${IC.play} Loncat!</button><button class="btn purple" type="button" data-act="guess">${IC.bulb} Tebak angka berikutnya</button><button class="btn ghost" type="button" data-act="reset">${IC.reset} Ulang</button></div>`;
+  const svg = $('.nl', host), chips = $('.seq-chips', host), guessEl = $('.guess-area', host), stVal = $('[data-val="st"]', host);
+  const hopBtn = $('[data-act="hop"]', host), guessBtn = $('[data-act="guess"]', host), stM = $('[data-act="st-"]', host), stP = $('[data-act="st+"]', host);
+  const x = v => X0 + v * U;
+  const arcH = (a, b) => Math.min(70, 14 + Math.abs(b - a) * U * 0.42);
+  const canHop = () => { const nx = cur + step; return nx >= MIN && nx <= MAX; };
+  function arcSVG(a, b) {
+    const x1 = x(a), x2 = x(b), mx = (x1 + x2) / 2, h = arcH(a, b);
+    return `<path class="nl-arc" d="M${x1} 100Q${mx} ${100 - 2 * h} ${x2} 100" marker-end="url(#mArrow)"/><g transform="translate(${mx} ${100 - h - 3})"><rect class="nl-arc-lbl" x="-19" y="-12" width="38" height="24" rx="12"/><text class="nl-arc-txt" y="5">${fmtStep(b - a)}</text></g>`;
+  }
+  const TOKEN = '<path d="M0-40v-6" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-48" r="4" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/><rect x="-16" y="-40" width="32" height="26" rx="10" fill="#fff" stroke="#38BDF8" stroke-width="3"/><rect x="-11" y="-35" width="22" height="15" rx="6" fill="#1E3A5F"/><circle cx="-5" cy="-27.5" r="2.6" fill="#67E8F9"/><circle cx="5" cy="-27.5" r="2.6" fill="#67E8F9"/><rect x="-9" y="-14" width="18" height="10" rx="4" fill="#A78BFA"/>';
+  function render() {
+    const vis = new Set(visited);
+    let s = '<rect class="nl-belt" x="14" y="122" width="852" height="18" rx="9"/>';
+    for (let v = MIN; v <= MAX; v++) { const big = v % 5 === 0; s += `<line class="nl-tick ${big ? 'big' : ''}" x1="${x(v)}" y1="${big ? 108 : 114}" x2="${x(v)}" y2="122"/>`; }
+    const every = U >= 26, tight = U < 24;
+    for (let v = MIN; v <= MAX; v += every ? 1 : 5) {
+      if (vis.has(v) || (tight && (vis.has(v - 1) || vis.has(v + 1)))) continue;
+      s += `<text class="nl-lbl" x="${x(v)}" y="164">${v}</text>`;
+    }
+    svg.setAttribute('aria-label', `Ban angka 0 sampai ${MAX}`);
+    visited.forEach((v, i) => { s += `<g class="nl-vis ${i === visited.length - 1 ? 'last' : ''}"><circle cx="${x(v)}" cy="158" r="14"/><text x="${x(v)}" y="163.5">${v}</text></g>`; });
+    arcs.forEach(([a, b]) => { s += arcSVG(a, b); });
+    s += `<g class="nl-token" transform="translate(${x(cur)} 104)">${TOKEN}</g>`;
+    svg.innerHTML = s;
+    stVal.textContent = start;
+    let c = visited.length > 7 ? '<span class="sq-more">…</span>' : '';
+    visited.slice(-7).forEach((v, i) => { if (i > 0 || visited.length > 7) c += `<span class="sq-step">${fmtStep(step)}</span>`; c += `<span class="sq-chip">${v}</span>`; });
+    if (canHop()) c += `<span class="sq-step">${fmtStep(step)}</span><span class="sq-chip next">?</span>`;
+    chips.innerHTML = c;
+    hopBtn.disabled = busy || !canHop(); guessBtn.disabled = busy || !canHop();
+    stM.disabled = busy || start <= cfg.startMin; stP.disabled = busy || start >= cfg.startMax;
+    $$('.seg-btn', host).forEach(b => { b.disabled = busy; });
+  }
+  function animate(a, b, done) {
+    const tok = $('.nl-token', svg), x1 = x(a), x2 = x(b), h = arcH(a, b), t0 = performance.now(), dur = 560;
+    function f(now) {
+      if (!tok.isConnected || App.cur !== 'lab') return;
+      const t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      tok.setAttribute('transform', `translate(${(x1 + (x2 - x1) * e).toFixed(1)} ${(104 - 4 * h * e * (1 - e)).toFixed(1)})`);
+      if (t < 1) requestAnimationFrame(f); else done();
+    }
+    requestAnimationFrame(f);
+  }
+  function hopText(a, b) {
+    const d = b - a; let s = `${a} ${d > 0 ? '+' : '−'} ${Math.abs(d)} = <b>${b}</b>. `;
+    const sk = []; for (let v = Math.min(a, b) + 1; v < Math.max(a, b); v++) sk.push(v);
+    if (d < 0) sk.reverse();
+    if (sk.length && sk.length <= 4) s += `Angka ${joinID(sk)} dilompati!`;
+    else if (sk.length > 4) s += `${sk.length} angka dilompati sekaligus!`;
+    return s;
+  }
+  function closeGuess() { guessEl.hidden = true; guessEl.innerHTML = ''; }
+  function hop(fromGuess) {
+    if (busy || !canHop()) return;
+    const a = cur, b = cur + step;
+    busy = true; closeGuess(); arcs.push([a, b]); render(); SFX.hop();
+    animate(a, b, () => {
+      busy = false; cur = b; visited.push(b); render(); SFX.pop();
+      if (cfg.onHop) cfg.onHop(step);
+      let msg = (fromGuess ? 'Tebakanmu benar! ' : '') + hopText(a, b);
+      if (!canHop()) msg += ' Sudah sampai ujung ban! Tekan <b>Ulang</b> atau pilih loncatan lain.';
+      ctx.say(msg, 'happy');
+    });
+  }
+  function openGuess() {
+    if (busy || !canHop()) return;
+    const nx = cur + step;
+    let cands = [cur + 1, cur - 1, nx + 1, nx - 1, nx + step].filter(v => v !== nx && v !== cur && v >= MIN && v <= MAX);
+    cands = shuffle([...new Set(cands)]).slice(0, 2);
+    guessEl.hidden = false;
+    guessEl.innerHTML = `<span class="g-q">${cur} ${step > 0 ? '+' : '−'} ${Math.abs(step)} = ?</span>` + shuffle([nx, ...cands]).map(v => `<button class="g-chip num" type="button" data-v="${v}">${v}</button>`).join('');
+    ctx.say(`Kalau loncat <b>${fmtStep(step)}</b> dari <b>${cur}</b>, robot mendarat di angka berapa?`, 'think');
+  }
+  function pick(v, btn) {
+    if (v === cur + step) { SFX.correct(); if (cfg.onGuess) cfg.onGuess(); closeGuess(); hop(true); }
+    else { SFX.wrong(); btn.disabled = true; restartAnim(btn, 'shake'); ctx.say(`Belum tepat. Mulai dari <b>${cur}</b>, lalu hitung ${step > 0 ? 'maju' : 'mundur'} <b>${Math.abs(step)}</b> langkah.`, 'think'); }
+  }
+  function reset(msg) {
+    calcRange(); cur = start; visited = [start]; arcs = []; closeGuess(); render();
+    if (msg) ctx.say(msg + (canHop() ? '' : ' Dari angka ini robot tidak bisa loncat. Ubah <b>angka awal</b>, ya.'), 'neutral');
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.step) {
+      const s = +b.dataset.step;
+      if (s !== step && !busy) { SFX.click(); step = s; start = cfg.defStart[s]; setSeg(host, 'step', s); reset(`Sekarang loncat <b>${fmtStep(s)}</b>. Setiap langkah ${s > 0 ? 'bertambah' : 'berkurang'} ${Math.abs(s)}. Tekan <b>Loncat!</b>`); }
+      return;
+    }
+    if (b.dataset.v) { pick(+b.dataset.v, b); return; }
+    switch (b.dataset.act) {
+      case 'hop': hop(false); break;
+      case 'guess': SFX.click(); openGuess(); break;
+      case 'reset': SFX.back(); reset('Robot kembali ke angka awal. Ayo loncat lagi!'); break;
+      case 'st-': case 'st+':
+        if (busy) return;
+        start = Math.max(cfg.startMin, Math.min(cfg.startMax, start + (b.dataset.act === 'st+' ? 1 : -1)));
+        SFX.click(); reset(`Angka awal sekarang <b>${start}</b>.`); break;
+    }
+  });
+  render();
+}
+
+/* ---- Kelas 2, Modul 1: Loncat +2, +5, +10 ---- */
+const LAB_SKIP_2 = {
+  tab: 'Pola Loncat', title: 'Pola Bilangan Loncat', sub: 'Loncat +2, +5, dan +10 di ban angka',
+  tasks: [{ id: 's2', t: 'Loncat <b>+2</b> sebanyak 3 kali' }, { id: 's5', t: 'Loncat <b>+5</b> sebanyak 2 kali' }, { id: 's10', t: 'Loncat <b>+10</b> sebanyak 2 kali' }, { id: 'guess', t: 'Tebak angka berikutnya dengan benar' }],
+  intro: 'Pola loncat artinya angka bertambah dengan jumlah yang <b>sama</b> setiap langkah. Pilih <b>+2</b>, lalu tekan <b>Loncat!</b>',
+  mount(root, ctx) {
+    const c = { 2: 0, 5: 0, 10: 0 };
+    numberLineSim(root, ctx, {
+      steps: [2, 5, 10], defStart: { 2: 0, 5: 0, 10: 0 }, startMin: 0, startMax: 10,
+      onHop(s) { c[s]++; if (c[2] >= 3) ctx.done('s2'); if (c[5] >= 2) ctx.done('s5'); if (c[10] >= 2) ctx.done('s10'); },
+      onGuess() { ctx.done('guess'); }
+    });
+  }
+};
+
+/* ---- Kelas 2, Modul 2: Puluhan-satuan & timbangan daya ---- */
+const LAB_BAL_2 = {
+  tab: 'Dua Angka', title: 'Hitungan Dua Angka', sub: 'Puluhan, satuan, dan timbangan daya (10–50)',
+  tasks: [{ id: 'btn', t: 'Coba tombol <b>paket 10</b> dan <b>satuan 1</b>' }, { id: 'badd', t: 'Seimbangkan soal <b>penjumlahan</b>' }, { id: 'bsub', t: 'Seimbangkan soal <b>pengurangan</b>' }],
+  intro: 'Angka dua digit terdiri dari <b>puluhan</b> (paket isi 10) dan <b>satuan</b>. Ubah daya kiri sampai timbangan <b>seimbang</b>!',
+  mount(root, ctx) {
+    const CH = [{ s: 12, t: 35 }, { s: 48, t: 26 }, { s: 21, t: 43 }, { s: 39, t: 15 }, { s: 23, t: 47 }, { s: 45, t: 31 }];
+    let ci = 0, S = CH[0].s, T = CH[0].t, C = S, usedT = false, usedO = false;
+    root.innerHTML = `
+      <div class="sim-row"><div class="challenge"></div><button class="btn ghost small" type="button" data-act="new">${IC.reset} Soal baru</button></div>
+      <div class="bal" style="--tilt:0deg">
+        <div class="bal-post"></div><div class="bal-base"></div>
+        <div class="bal-beam">
+          <div class="hang l"><div class="pan"><div class="pan-strings"></div><div class="pan-dish"><div class="pan-title">Daya kiri <b class="pl-n"></b></div><div class="pan-content pl"></div></div></div></div>
+          <div class="hang r"><div class="pan"><div class="pan-strings"></div><div class="pan-dish"><div class="pan-title">Daya kanan <b class="pr-n"></b></div><div class="pan-content pr"></div></div></div></div>
+        </div>
+        <div class="bal-pivot"></div>
+      </div>
+      <div class="bal-eq"></div>
+      <div class="sim-actions">
+        <button class="btn" type="button" data-act="t+">+10 paket</button><button class="btn" type="button" data-act="o+">+1 satuan</button>
+        <button class="btn ghost" type="button" data-act="t-">−10 paket</button><button class="btn ghost" type="button" data-act="o-">−1 satuan</button>
+      </div>`;
+    const bal = $('.bal', root), ch = $('.challenge', root), eq = $('.bal-eq', root);
+    function render() {
+      ch.innerHTML = `Soal ${ci + 1}: daya kiri mulai dari <b>${S}</b>, daya kanan <b>${T}</b>. ${T > S ? 'Tambah' : 'Kurangi'} daya kiri sampai seimbang!`;
+      $('.pl', root).innerHTML = pvBlocks(C, { small: true }); $('.pr', root).innerHTML = pvBlocks(T, { small: true });
+      $('.pl-n', root).textContent = C; $('.pr-n', root).textContent = T;
+      const diff = T - C, tilt = diff === 0 ? 0 : Math.sign(diff) * Math.min(7, 2 + Math.abs(diff) * 0.25);
+      bal.style.setProperty('--tilt', tilt.toFixed(2) + 'deg'); bal.classList.toggle('level', diff === 0);
+      const d = C - S;
+      const st = diff > 0 ? `masih kurang <b>${diff}</b>` : diff < 0 ? `kelebihan <b>${-diff}</b>` : '<b class="ok">Seimbang!</b>';
+      eq.innerHTML = `<span class="be-n">${S}</span><span class="be-op">${d >= 0 ? '+' : '−'}</span><span class="be-n hl">${Math.abs(d)}</span><span class="be-op">=</span><span class="be-n">${C}</span><span class="be-st">${st}</span>`;
+      $('[data-act="t+"]', root).disabled = C + 10 > 50; $('[data-act="o+"]', root).disabled = C + 1 > 50;
+      $('[data-act="t-"]', root).disabled = C - 10 < 0; $('[data-act="o-"]', root).disabled = C - 1 < 0;
+    }
+    function change(delta) {
+      const nv = C + delta; if (nv < 0 || nv > 50) return;
+      const one = Math.abs(delta) === 1, crossed = one && Math.floor(nv / 10) !== Math.floor(C / 10);
+      C = nv; if (one) usedO = true; else usedT = true;
+      render(); SFX.pop();
+      if (usedT && usedO) ctx.done('btn');
+      if (C === T) {
+        SFX.correct(); const d = C - S;
+        ctx.say(`Seimbang! <b>${S} ${d >= 0 ? '+' : '−'} ${Math.abs(d)} = ${T}</b>. Jadi angka yang hilang adalah <b>${Math.abs(d)}</b>. Tekan <b>Soal baru</b> untuk tantangan berikutnya!`, 'happy');
+        ctx.done(T > S ? 'badd' : 'bsub');
+      } else if (crossed) {
+        ctx.say(delta > 0 ? '10 baterai satuan dikemas jadi <b>1 paket</b> isi 10!' : '<b>1 paket</b> dibuka jadi 10 satuan, lalu diambil 1.', 'think');
+      } else {
+        const diff = T - C;
+        ctx.say(diff > 0 ? `Daya kiri <b>${C}</b>, masih kurang <b>${diff}</b> dari ${T}. Timbangan berat ke kanan.` : `Daya kiri <b>${C}</b>, kelebihan <b>${-diff}</b> dari ${T}. Timbangan berat ke kiri.`, 'think');
+      }
+    }
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      switch (b.dataset.act) {
+        case 't+': change(10); break; case 'o+': change(1); break;
+        case 't-': change(-10); break; case 'o-': change(-1); break;
+        case 'new':
+          SFX.click(); ci = (ci + 1) % CH.length; S = CH[ci].s; T = CH[ci].t; C = S; render();
+          ctx.say(`Soal baru! Daya kiri <b>${S}</b>, daya kanan <b>${T}</b>. Perlu ${T > S ? 'ditambah' : 'dikurangi'} berapa?`, 'neutral'); break;
+      }
+    });
+    render();
+  }
+};
+
+/* ---- Pola pasangan simbol + angka (Kelas 3) ---- */
+function pairSim(host, ctx, onOK) {
+  const SY = ['bintang', 'hati'], START = 2, STEP = 2, MAX = 7;
+  let items = 0;
+  const key = i => SY[i % 2] + '-' + (START + i * STEP);
+  host.innerHTML = `
+    <div class="pair-info"><div class="pi-row"><span class="pi-lbl">Pola simbol</span><span class="pi-val pi-sym"></span></div><div class="pi-row"><span class="pi-lbl">Pola angka</span><span class="pi-val pi-num"></span></div></div>
+    <div class="beltline lab-belt"><div class="lab-row pr-row"></div>${beltHTML()}</div>
+    <div class="guess-area" hidden></div>
+    <div class="sim-actions"><button class="btn" type="button" data-act="add">${IC.send} Kirim pasangan</button><button class="btn purple" type="button" data-act="guess">${IC.bulb} Tebak pasangan berikutnya</button><button class="btn ghost" type="button" data-act="clear">${IC.reset} Kosongkan</button></div>`;
+  const row = $('.pr-row', host), symEl = $('.pi-sym', host), numEl = $('.pi-num', host), guessEl = $('.guess-area', host);
+  const addBtn = $('[data-act="add"]', host), gBtn = $('[data-act="guess"]', host);
+  function render(nw = -1) {
+    row.innerHTML = times(items, i => `<span class="lb-cell r${i % 2} ${i === nw ? 'new' : ''}"><span class="tag t${i % 2}">${'AB'[i % 2]}</span>${pairTile(key(i), 'mini')}</span>`) +
+      (items < MAX ? '<span class="lb-cell"><span class="tag ghost">?</span><span class="pc pc-pair mini ghost">?</span></span>' : '');
+    symEl.innerHTML = items ? Array.from({ length: items }, (_, i) => PAIR_SYM[SY[i % 2]].icon(26)).join('<i class="pi-ar">›</i>') : '<em>belum ada</em>';
+    numEl.innerHTML = items ? Array.from({ length: items }, (_, i) => `<b>${START + i * STEP}</b>`).join(`<i class="pi-ar">${fmtStep(STEP)}</i>`) : '<em>belum ada</em>';
+    addBtn.disabled = items >= MAX; gBtn.disabled = items < 2 || items >= MAX;
+  }
+  function closeGuess() { guessEl.hidden = true; guessEl.innerHTML = ''; }
+  function add(silent) {
+    if (items >= MAX) return;
+    items++; render(items - 1); SFX.pop();
+    if (silent) return;
+    closeGuess();
+    const [s, n] = key(items - 1).split('-');
+    ctx.say(items >= MAX ? 'Ban penuh! Simbol bergantian dan angka naik 2. Tekan <b>Kosongkan</b> untuk mengulang.' : `Pasangan ke-${items}: <b>${PAIR_SYM[s].name} ${n}</b>. Simbolnya bergantian, angkanya naik 2.` + (items >= 2 ? ' Coba <b>Tebak pasangan berikutnya</b>!' : ''), 'neutral');
+  }
+  function openGuess() {
+    if (items < 2 || items >= MAX) return;
+    const k = items, n = START + k * STEP, right = key(k), wSym = SY[(k + 1) % 2] + '-' + n, wNum = SY[k % 2] + '-' + (n + 1);
+    guessEl.hidden = false;
+    guessEl.innerHTML = '<span class="g-q">Pasangan berikutnya…</span>' + shuffle([right, wSym, wNum]).map(v => `<button class="g-chip pair" type="button" data-p="${v}" aria-label="${valueName(v, 'pair')}">${pairTile(v, 'mini')}</button>`).join('');
+    ctx.say('Periksa <b>dua hal</b>: simbolnya apa, dan angkanya berapa?', 'think');
+  }
+  function pick(v, btn) {
+    const k = items, n = START + k * STEP, right = key(k);
+    if (v === right) {
+      SFX.correct(); closeGuess(); add(true);
+      ctx.say(`Hebat! Simbol <b>${PAIR_SYM[SY[k % 2]].name}</b> dan angka <b>${n}</b> sama-sama cocok!`, 'happy'); onOK();
+    } else {
+      SFX.wrong(); btn.disabled = true; restartAnim(btn, 'shake');
+      const s = v.split('-')[0];
+      ctx.say(s !== SY[k % 2] ? 'Angkanya sudah benar, tapi simbolnya? Ingat, simbolnya <b>bergantian</b>: Bintang, Hati, Bintang, Hati…' : `Simbolnya sudah benar, tapi angkanya? Angkanya naik <b>2</b> setiap langkah: ${n - STEP} + 2 = ?`, 'think');
+    }
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.p) { pick(b.dataset.p, b); return; }
+    switch (b.dataset.act) {
+      case 'add': add(false); break;
+      case 'guess': SFX.click(); openGuess(); break;
+      case 'clear': SFX.back(); items = 0; closeGuess(); render(); ctx.say('Ban kosong. Tekan <b>Kirim pasangan</b>!', 'neutral'); break;
+    }
+  });
+  render();
+}
+
+/* ---- Kelas 3, Modul 1: Pola bertingkat & pasangan ---- */
+const LAB_PATTERN_3 = {
+  tab: 'Pola Kombinasi', title: 'Pola Bertingkat & Pasangan', sub: 'Pola +3, +4, −3 dan pola simbol + angka',
+  tasks: [{ id: 'up', t: 'Loncat <b>naik</b> (+3 atau +4) sebanyak 3 kali' }, { id: 'down', t: 'Loncat <b>turun −3</b> sebanyak 3 kali' }, { id: 'pair', t: 'Tebak 1 <b>pasangan simbol + angka</b>' }],
+  intro: 'Pola bisa <b>naik</b> atau <b>turun</b>! Pilih +3, +4, atau −3, lalu tekan <b>Loncat!</b>',
+  mount(root, ctx) {
+    let up = 0, down = 0, sub = 'num';
+    root.innerHTML = `<div class="sim-row">${segHTML([['num', 'Pola angka'], ['pair', 'Pola pasangan']], sub, 'sub')}</div><div class="subhost subsim"></div>`;
+    const sh = $('.subhost', root);
+    function mountSub() {
+      const host = document.createElement('div'); host.className = 'subsim'; sh.replaceChildren(host);
+      if (sub === 'num') {
+        numberLineSim(host, ctx, {
+          steps: [3, 4, -3], defStart: { 3: 0, 4: 2, '-3': 30 }, startMin: 0, startMax: 30,
+          onHop(s) { if (s > 0) up++; else down++; if (up >= 3) ctx.done('up'); if (down >= 3) ctx.done('down'); }
+        });
+      } else pairSim(host, ctx, () => ctx.done('pair'));
+    }
+    root.addEventListener('click', e => {
+      const b = e.target.closest('[data-sub]'); if (!b || b.disabled) return;
+      if (b.dataset.sub !== sub) {
+        SFX.click(); sub = b.dataset.sub; setSeg(root, 'sub', sub); mountSub();
+        ctx.say(sub === 'num' ? 'Pola angka: pilih +3, +4, atau −3, lalu tekan <b>Loncat!</b>' : 'Pola pasangan punya <b>2 pola sekaligus</b>: simbolnya bergantian dan angkanya naik. Tekan <b>Kirim pasangan</b>!', 'neutral');
+      }
+    });
+    mountSub();
+  }
+};
+
+/* ---- Kelas 3, Modul 2: Perkalian = penjumlahan berulang ---- */
+const LAB_MULT_3 = {
+  tab: 'Perkalian', title: 'Perkalian = Tambah Berulang', sub: 'Kotak paket baterai yang isinya sama',
+  tasks: [{ id: 'm34', t: 'Buat <b>3 kotak</b>, masing-masing <b>4 baterai</b>' }, { id: 'run', t: 'Tekan <b>Hitung bertahap</b>' }, { id: 'two', t: 'Hitung bertahap <b>2 ukuran paket</b> berbeda' }],
+  intro: 'Perkalian adalah <b>penjumlahan berulang</b>. Atur jumlah kotak dan isinya, lalu tekan <b>Hitung bertahap</b>!',
+  mount(root, ctx) {
+    let B = 2, E = 3, revealed = false, running = false; const seen = new Set();
+    root.innerHTML = `
+      <div class="sim-row">${stepperHTML('Jumlah kotak', B, 'b')}${stepperHTML('Isi tiap kotak', E, 'e')}</div>
+      <div class="box-row"></div>
+      <div class="mult-eq"></div>
+      <div class="sim-actions"><button class="btn purple" type="button" data-act="run">${IC.play} Hitung bertahap</button><button class="btn ghost" type="button" data-act="reset">${IC.reset} Ulang</button></div>`;
+    const boxRow = $('.box-row', root), eq = $('.mult-eq', root);
+    function renderBoxes() { boxRow.innerHTML = times(B, i => `<div class="pbox lab"><div class="pbox-lid">Kotak ${i + 1}</div><div class="pbox-in">${bats(E, 'bat-b', 26)}</div><div class="pbox-run"></div></div>`); }
+    function renderEq() { eq.innerHTML = `<span class="me-a">${B} × ${E}</span><span class="me-op">=</span><span class="me-b">${Array(B).fill(E).join(' + ')}</span><span class="me-op">=</span><span class="me-c ${revealed ? 'show' : ''}">${revealed ? B * E : '?'}</span>`; }
+    function controls() {
+      $('[data-val="b"]', root).textContent = B; $('[data-val="e"]', root).textContent = E;
+      $('[data-act="b-"]', root).disabled = running || B <= 1; $('[data-act="b+"]', root).disabled = running || B >= 5;
+      $('[data-act="e-"]', root).disabled = running || E <= 1; $('[data-act="e+"]', root).disabled = running || E >= 5;
+      $('[data-act="run"]', root).disabled = running; $('[data-act="reset"]', root).disabled = running;
+    }
+    function render() { renderBoxes(); renderEq(); controls(); }
+    function change(k, d) {
+      if (running) return;
+      if (k === 'b') B = Math.max(1, Math.min(5, B + d)); else E = Math.max(1, Math.min(5, E + d));
+      revealed = false; render(); SFX.click();
+      if (B === 3 && E === 4) { ctx.done('m34'); ctx.say('Mantap! <b>3 kotak</b>, masing-masing <b>4 baterai</b>. Itulah <b>3 × 4</b>. Sekarang tekan <b>Hitung bertahap</b>!', 'happy'); }
+      else ctx.say(`${B} kotak, masing-masing ${E} baterai. Ditulis <b>${B} × ${E}</b>. Berapa semuanya?`, 'think');
+    }
+    function run() {
+      if (running) return;
+      running = true; revealed = false; render();
+      const boxes = $$('.pbox', boxRow);
+      boxes.forEach((bx, i) => ctx.T.set(() => {
+        const sum = E * (i + 1); bx.classList.add('lit');
+        $('.pbox-run', bx).innerHTML = i === 0 ? `<b>${E}</b>` : `${sum - E} + ${E} = <b>${sum}</b>`;
+        SFX.tick(i);
+        ctx.say(i === 0 ? `Kotak 1: <b>${E}</b> baterai.` : `Kotak ${i + 1}: ${sum - E} + ${E} = <b>${sum}</b>.`, 'think');
+      }, 300 + i * 850));
+      ctx.T.set(() => {
+        running = false; revealed = true; renderEq(); controls(); SFX.correct();
+        ctx.say(`<b>${B} × ${E}</b> artinya ${B} kotak, masing-masing ${E}. ${Array(B).fill(E).join(' + ')} = <b>${B * E}</b>!`, 'happy');
+        ctx.done('run'); seen.add(B + 'x' + E); if (seen.size >= 2) ctx.done('two');
+      }, 300 + B * 850 + 150);
+    }
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      switch (b.dataset.act) {
+        case 'b-': change('b', -1); break; case 'b+': change('b', 1); break;
+        case 'e-': change('e', -1); break; case 'e+': change('e', 1); break;
+        case 'run': run(); break;
+        case 'reset': SFX.back(); B = 2; E = 3; revealed = false; render(); ctx.say('Kembali ke 2 kotak × 3 baterai. Ayo coba lagi!', 'neutral'); break;
+      }
+    });
+    render();
+  }
+};
+
+const LAB_MODULES = { 1: [LAB_PATTERN_1, LAB_COUNT_1], 2: [LAB_SKIP_2, LAB_BAL_2], 3: [LAB_PATTERN_3, LAB_MULT_3] };
+
+const Lab = {
+  cls: null, idx: 0, done: [new Set(), new Set()], ready: {}, tok: 0, el: {},
+  init() {
+    this.el = {
+      title: $('#lab-title'), tabs: $('#lab-tabs'), say: $('#lab-say'), tasks: $('#lab-tasks'), sim: $('#lab-sim'),
+      modTitle: $('#lab-mod-title'), modSub: $('#lab-mod-sub'), modBadge: $('#lab-mod-badge'), foot: $('#lab-foot'), bot: $('#lab-bot .bb')
+    };
+    $('#screen-lab').addEventListener('click', e => {
+      const b = e.target.closest('[data-lab]'); if (!b || b.disabled) return;
+      switch (b.dataset.lab) {
+        case 'home': SFX.click(); App.home(); break;
+        case 'skip': case 'start': SFX.click(); Quiz.start(this.cls); break;
+        case 'tab': { const i = +b.dataset.i; if (i !== this.idx) { SFX.click(); this.mount(i); } break; }
+        case 'next': SFX.click(); this.mount(1); break;
+        case 'prev': SFX.click(); this.mount(0); break;
+      }
+    });
+  },
+  mods() { return LAB_MODULES[this.cls]; },
+  open(clsId) {
+    App.go('lab');
+    this.cls = clsId; this.done = [new Set(), new Set()];
+    const c = CLS(clsId); this.el.title.textContent = `${c.name}, ${c.level}`;
+    this.mount(0);
+  },
+  mount(i) {
+    ModT.clearAll();
+    this.idx = i; const tok = ++this.tok, def = this.mods()[i];
+    const root = document.createElement('div'); root.className = 'sim';
+    this.el.sim.replaceChildren(root);
+    this.el.modBadge.textContent = `Modul ${i + 1}`; this.el.modTitle.textContent = def.title; this.el.modSub.textContent = def.sub;
+    const live = () => this.tok === tok && App.cur === 'lab';
+    const ctx = { say: (t, m) => { if (live()) this.say(t, m); }, done: id => { if (live()) this.taskDone(i, id); }, T: ModT };
+    this.say(def.intro, 'neutral');
+    def.mount(root, ctx);
+    this.renderTabs(); this.renderTasks(); this.renderFoot();
+  },
+  say(html, mood = 'neutral') { const s = this.el.say; s.innerHTML = html; restartAnim(s, 'pop'); setMood(this.el.bot, mood); },
+  modComplete(i) { return this.mods()[i].tasks.every(t => this.done[i].has(t.id)); },
+  allComplete() { return this.modComplete(0) && this.modComplete(1); },
+  taskDone(i, id) {
+    const set = this.done[i]; if (set.has(id)) return;
+    set.add(id);
+    if (this.allComplete()) this.ready[this.cls] = true;
+    this.renderTasks(); this.renderTabs(); this.renderFoot();
+    SFX.ding(set.size - 1);
+    restartAnim($(`#lab-tasks li[data-id="${id}"]`), 'just');
+    if (this.modComplete(i)) {
+      const tok = this.tok;
+      ModT.set(() => {
+        if (this.tok !== tok) return;
+        SFX.correct();
+        this.say(this.allComplete() ? 'Semua tugas lab selesai! Kamu siap. Tekan <b>Siap! Mulai Misi Pabrik</b>.' : (i === 0 ? 'Modul 1 selesai, hebat! Tekan <b>Lanjut ke Modul 2</b>.' : 'Modul 2 selesai! Selesaikan juga tugas di Modul 1, ya.'), 'happy');
+      }, 1700);
+    }
+  },
+  renderTabs() {
+    this.el.tabs.innerHTML = this.mods().map((m, i) => `<button class="tab ${i === this.idx ? 'on' : ''} ${this.modComplete(i) ? 'ok' : ''}" type="button" data-lab="tab" data-i="${i}"><span class="tab-n">${this.modComplete(i) ? IC.check : i + 1}</span>${m.tab}</button>`).join('');
+  },
+  renderTasks() {
+    const def = this.mods()[this.idx], d = this.done[this.idx];
+    this.el.tasks.innerHTML = def.tasks.map(t => `<li data-id="${t.id}" class="${d.has(t.id) ? 'done' : ''}"><span class="chk">${IC.check}</span><span>${t.t}</span></li>`).join('');
+  },
+  renderFoot() {
+    const i = this.idx, ready = this.allComplete() || !!this.ready[this.cls];
+    const dots = this.mods().map((m, k) => `<span class="fp-dot ${this.modComplete(k) ? 'ok' : ''} ${k === i ? 'cur' : ''}"></span>`).join('');
+    const left = `<div class="foot-prog">${dots}<span>${this.modComplete(i) ? 'Modul ini selesai!' : 'Selesaikan tugas lab di sebelah kiri.'}</span></div>`;
+    const startBtn = `<button class="btn green big pulse" type="button" data-lab="start">Siap! Mulai Misi Pabrik →</button>`;
+    let right;
+    if (i === 0) right = `<button class="btn ${this.modComplete(0) && !ready ? 'pulse' : ''}" type="button" data-lab="next">Lanjut ke Modul 2 ${IC.arrow}</button>` + (ready ? startBtn : '');
+    else right = `<button class="btn ghost" type="button" data-lab="prev">${IC.back} Modul 1</button>` + (ready ? startBtn : `<span class="lock-note">${IC.lock}Misi terbuka setelah semua tugas selesai</span>`);
+    this.el.foot.innerHTML = left + `<div class="foot-btns">${right}</div>`;
+  }
+};
+/* =========================================================
+   8. MISI PABRIK: panel mesin per jenis soal
+   ========================================================= */
+const SLOT_EMPTY = '<span class="slot-empty"><span class="slot-q">?</span></span>';
+function slotHTML(kind) { return `<button class="drop-slot slot-${kind}" type="button" aria-label="Slot kosong">${SLOT_EMPTY}</button>`; }
+function arcsRow(n, W, G, label) {
+  const total = n * W + (n - 1) * G;
+  let s = `<svg class="arcs" width="${total}" height="64" viewBox="0 0 ${total} 64" aria-hidden="true">`;
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = i * (W + G) + W / 2 + 8, x2 = (i + 1) * (W + G) + W / 2 - 8, mx = (x1 + x2) / 2;
+    s += `<path d="M${x1} 58Q${mx} 4 ${x2} 58" fill="none" stroke="#8B5CF6" stroke-width="3.5" stroke-dasharray="7 6" marker-end="url(#mArrow)"/><g transform="translate(${mx} 24)"><rect x="-22" y="-14" width="44" height="28" rx="14" fill="#fff" stroke="#8B5CF6" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#6D28D9">${label}</text></g>`;
+  }
+  return s + '</svg>';
+}
+function machineHTML(m) {
+  const kind = kindOf(m), slot = slotHTML(kind);
+  let body = '';
+  switch (m.type) {
+    case 'pattern-shapes':
+      body = `<div class="beltline"><div class="bp-row">${m.seq.map((k, i) => `<div class="bp-cell" style="--d:${(i * 0.07).toFixed(2)}s"><span class="bp-pos">${i + 1}</span>${k === null ? slot : `<span class="bp-item">${shapeSVG(k, 62)}</span>`}</div>`).join('')}</div>${beltHTML()}</div>`;
+      break;
+    case 'number-pattern': {
+      const W = 80, G = 50, n = m.seq.length;
+      body = `<div class="beltline"><div class="np-arcs">${arcsRow(n, W, G, '?')}</div><div class="np-row" style="gap:${G}px">${m.seq.map((v, i) => `<div class="np-cell">${v === null ? slot : `<span class="numbat" style="--d:${(i * 0.08).toFixed(2)}s"><span>${v}</span></span>`}</div>`).join('')}</div>${beltHTML()}</div>`;
+      break;
+    }
+    case 'pair-pattern':
+      body = `<div class="beltline"><div class="np-row pp-row">${m.seq.map((v, i) => `<div class="pp-cell" style="--d:${(i * 0.07).toFixed(2)}s"><span class="bp-pos">${i + 1}</span>${v === null ? slot : pairTile(v)}</div>`).join('')}</div>${beltHTML()}</div><div class="m-hint">Perhatikan <b>simbol</b> dan <b>angka</b>-nya. Ada 2 pola sekaligus!</div>`;
+      break;
+    case 'count-add':
+      body = `<div class="ca"><div class="tray"><div class="tray-items" style="--cols:${Math.min(m.a, 5)}">${bats(m.a, 'bat-b', 34)}</div><span class="tray-lbl">${m.a} baterai biru</span></div><span class="op">+</span><div class="tray"><div class="tray-items" style="--cols:${Math.min(m.b, 5)}">${bats(m.b, 'bat-y', 34)}</div><span class="tray-lbl">${m.b} baterai kuning</span></div><span class="op">=</span>${slot}</div>`;
+      break;
+    case 'count-sub': {
+      const r = m.a - m.b;
+      body = `<div class="cs"><div class="tray"><div class="bolts"><div class="grp-stay">${times(r, () => boltIcon(30))}</div><div class="take-wrap"><div class="magnet">${magnetSVG()}</div><div class="grp-take">${times(m.b, () => boltIcon(30))}</div></div></div><span class="tray-lbl">Mula-mula ${m.a} baut, lengan magnet mengambil ${m.b}</span></div><div class="eq-line"><span class="n">${m.a}</span><span class="op">−</span><span class="n">${m.b}</span><span class="op">=</span>${slot}</div></div>`;
+      break;
+    }
+    case 'meter':
+      body = `<div class="mt"><div class="tube"><div class="tube-cells">${times(m.target, i => (i < m.have ? `<span class="mcell on">${batIcon('bat-y', 28)}</span>` : '<span class="mcell"></span>'))}</div><span class="tube-cap"></span></div><div class="tube-lbl">Target daya: <b>${m.target}</b> sel. Sudah terisi <b>${m.have}</b>.</div><div class="eq-line"><span class="n">${m.have}</span><span class="op">+</span>${slot}<span class="op">=</span><span class="n">${m.target}</span></div></div>`;
+      break;
+    case 'pv-add':
+      body = `<div class="pv"><div class="pv-grp">${pvBlocks(m.a)}<span class="pv-lbl">${m.a}</span></div><span class="op">+</span><div class="pv-grp">${pvBlocks(m.b)}<span class="pv-lbl">${m.b}</span></div><span class="op">=</span>${slot}</div>${pvLegend()}`;
+      break;
+    case 'balance':
+      body = `<div class="bal q-bal" style="--tilt:6deg"><div class="bal-post"></div><div class="bal-base"></div><div class="bal-beam">
+        <div class="hang l"><div class="pan"><div class="pan-strings"></div><div class="pan-dish"><div class="pan-title">Daya kiri</div><div class="pan-content">${pvBlocks(m.base, { small: true })}<span class="pan-n">${m.base}</span><span class="op sm">+</span>${slot}</div></div></div></div>
+        <div class="hang r"><div class="pan"><div class="pan-strings"></div><div class="pan-dish"><div class="pan-title">Daya kanan</div><div class="pan-content">${pvBlocks(m.target, { small: true })}<span class="pan-n">${m.target}</span></div></div></div></div>
+        </div><div class="bal-pivot"></div></div>`;
+      break;
+    case 'pv-sub': {
+      const tB = Math.floor(m.b / 10), oB = m.b % 10;
+      body = `<div class="pv"><div class="pv-grp">${pvBlocks(m.a, { takenTens: tB, takenOnes: oB })}<span class="pv-lbl">${m.a} <small>yang dicoret dipakai mesin (${m.b})</small></span></div><div class="eq-line"><span class="n">${m.a}</span><span class="op">−</span><span class="n">${m.b}</span><span class="op">=</span>${slot}</div></div>${pvLegend()}`;
+      break;
+    }
+    case 'groups-mult':
+      body = `<div class="gm"><div class="rb-row">${times(m.groups, i => `<div class="rb-card">${miniRobot(i)}<div class="rb-bats">${bats(m.each, 'bat-y', 22)}</div><span class="rb-lbl">butuh ${m.each}</span></div>`)}</div><div class="eq-line"><span class="n">${m.groups}</span><span class="op">×</span><span class="n">${m.each}</span><span class="op">=</span>${slot}</div></div>`;
+      break;
+    case 'mixed':
+      body = `<div class="mx"><div class="mx-row">${times(m.groups, () => `<div class="pbox"><div class="pbox-lid">isi ${m.each}</div><div class="pbox-in">${bats(m.each, 'bat-b', 22)}</div></div>`)}<span class="op sm">+</span><div class="tray"><div class="tray-items" style="--cols:${m.extra}">${bats(m.extra, 'bat-y', 24)}</div><span class="tray-lbl">${m.extra} satuan</span></div></div><div class="eq-line"><span class="paren">(</span><span class="n">${m.groups}</span><span class="op">×</span><span class="n">${m.each}</span><span class="paren">)</span><span class="op">+</span><span class="n">${m.extra}</span><span class="op">=</span>${slot}</div></div>`;
+      break;
+  }
+  return `<div class="m-top"><span class="leds"><i></i><i></i><i></i></span><span class="m-name">${m.machine}</span><span class="m-status">Menunggu komponen</span></div><div class="m-body">${body}</div><svg class="m-gear g1" aria-hidden="true"><use href="#sGear"/></svg><svg class="m-gear g2" aria-hidden="true"><use href="#sGear"/></svg>`;
+}
+/* Reaksi mesin setelah diuji (menunjukkan akibat jawaban) */
+function machineResult(m, mc, v, ok) {
+  if (m.type === 'number-pattern' && ok) { $$('.arcs text', mc).forEach(t => { t.textContent = fmtStep(m.step); }); }
+  if (m.type === 'balance') {
+    const bal = $('.bal', mc), diff = m.target - (m.base + v);
+    const tilt = diff === 0 ? 0 : Math.sign(diff) * Math.min(7, 2 + Math.abs(diff) * 0.25);
+    bal.style.setProperty('--tilt', tilt + 'deg'); bal.classList.toggle('level', diff === 0);
+  }
+  if (m.type === 'meter') {
+    const cells = $$('.mcell', mc), need = m.target - m.have, fillN = Math.min(v, need);
+    for (let i = 0; i < fillN; i++) {
+      const c = cells[m.have + i]; if (!c) continue;
+      c.classList.add(ok ? 'fill' : 'fillw'); c.style.animationDelay = (i * 0.12).toFixed(2) + 's'; c.innerHTML = batIcon(ok ? 'bat-g' : 'bat-y', 28);
+    }
+    const tube = $('.tube', mc);
+    if (!ok && v > need) tube.insertAdjacentHTML('beforeend', `<span class="overflow">${v - need} baterai kelebihan!</span>`);
+    else if (!ok && v < need) tube.insertAdjacentHTML('beforeend', `<span class="overflow lack">masih kurang ${need - v}</span>`);
+  }
+}
+/* Visual penjelasan di Panel Diagnosis */
+function numRowHTML(vals, ansIdx, lbl, W = 64, G = 34) {
+  const n = vals.length, total = n * W + (n - 1) * G;
+  let arcs = `<svg width="${total}" height="40" viewBox="0 0 ${total} 40" aria-hidden="true">`;
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = i * (W + G) + W / 2 + 6, x2 = (i + 1) * (W + G) + W / 2 - 6, mx = (x1 + x2) / 2;
+    arcs += `<path d="M${x1} 38Q${mx} 0 ${x2} 38" fill="none" stroke="#16A34A" stroke-width="2.5" marker-end="url(#mArrowG)"/><g transform="translate(${mx} 13)"><rect x="-19" y="-11" width="38" height="22" rx="11" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#15803D">${lbl}</text></g>`;
+  }
+  arcs += '</svg>';
+  return `<div class="nrow">${arcs}<div class="nchips" style="--w:${W}px;--g:${G}px">${vals.map((v, i) => `<span class="nchip ${i === ansIdx ? 'ans' : ''}">${v}</span>`).join('')}</div></div>`;
+}
+function explainHTML(m) {
+  switch (m.type) {
+    case 'pattern-shapes': {
+      const L = m.unit.length;
+      return `<div class="ex-row">${m.seq.map((k, i) => `<div class="ex-cell r${Math.floor(i / L) % 2} ${k === null ? 'ans' : ''}">${shapeSVG(k === null ? m.answer : k, 42)}<span class="tag t${i % L}">${'ABC'[i % L]}</span></div>`).join('')}</div><div class="ex-cap">Warna latar menandai satu putaran pola (${L} komponen). Kotak hijau adalah slot yang tadi kosong.</div>`;
+    }
+    case 'number-pattern':
+      return numRowHTML(m.seq.map(v => (v === null ? m.answer : v)), m.seq.indexOf(null), fmtStep(m.step));
+    case 'count-add': {
+      let s = '', k = 0;
+      for (let i = 0; i < m.a; i++) s += `<span class="xb">${batIcon('bat-b', 26)}<em>${++k}</em></span>`;
+      s += '<span class="ex-plus">+</span>';
+      for (let i = 0; i < m.b; i++) s += `<span class="xb g2">${batIcon('bat-y', 26)}<em>${++k}</em></span>`;
+      return `<div class="ex-bats">${s}</div><div class="ex-cap">${m.a} baterai biru + ${m.b} baterai kuning = ${m.a + m.b} baterai</div>`;
+    }
+    case 'count-sub': {
+      const r = m.a - m.b; let s = '';
+      for (let i = 0; i < r; i++) s += `<span class="xb">${boltIcon(24)}<em>${i + 1}</em></span>`;
+      for (let i = 0; i < m.b; i++) s += `<span class="xb gone">${boltIcon(24)}</span>`;
+      return `<div class="ex-bats">${s}</div><div class="ex-cap">Baut bernomor adalah yang tersisa (${r}). Baut dicoret adalah yang diambil (${m.b}).</div>`;
+    }
+    case 'meter': {
+      let s = '';
+      for (let i = 0; i < m.have; i++) s += `<span class="mcell sm on">${batIcon('bat-y', 20)}</span>`;
+      for (let i = 0; i < m.target - m.have; i++) s += `<span class="mcell sm fill2"><b>${m.have + i + 1}</b><em>${i + 1}</em></span>`;
+      return `<div class="tube-cells sm">${s}</div><div class="ex-cap">Hitung maju dari ${m.have}: ${range(m.have + 1, m.target).join(', ')}. Ada ${m.target - m.have} sel lagi.</div>`;
+    }
+    case 'pv-add': {
+      const t1 = Math.floor(m.a / 10), o1 = m.a % 10, t2 = Math.floor(m.b / 10), o2 = m.b % 10;
+      return `<table class="pvt"><tr><th></th><th>Puluhan</th><th>Satuan</th></tr><tr><td>${m.a}</td><td>${t1 * 10}</td><td>${o1}</td></tr><tr><td>+ ${m.b}</td><td>${t2 * 10}</td><td>${o2}</td></tr><tr class="tot"><td>= ${m.a + m.b}</td><td>${(t1 + t2) * 10}</td><td>${o1 + o2}</td></tr></table>`;
+    }
+    case 'balance':
+      return `<div class="ex-bal"><div class="exb-side">${pvBlocks(m.base, { small: true })}<span>${m.base}</span></div><span class="ex-plus">+</span><div class="exb-side add">${pvBlocks(m.answer, { small: true })}<span>${m.answer}</span></div><span class="ex-plus">=</span><div class="exb-side">${pvBlocks(m.target, { small: true })}<span>${m.target}</span></div></div><div class="ex-cap">${m.base} + ${m.answer} = ${m.target}. Kiri dan kanan sama berat.</div>`;
+    case 'pv-sub': {
+      const tB = Math.floor(m.b / 10), oB = m.b % 10, r = m.a - m.b;
+      return `<div class="ex-row">${pvBlocks(m.a, { small: true, takenTens: tB, takenOnes: oB })}</div><div class="ex-cap">Coret ${tB} paket (${tB * 10}) dan ${oB} satuan. Sisanya ${Math.floor(r / 10)} paket + ${r % 10} satuan = ${r}.</div>`;
+    }
+    case 'groups-mult':
+      return `<div class="grp-run">${times(m.groups, g => `<div class="grp"><span class="grp-b">${bats(m.each, 'bat-y', 20)}</span><span class="run">${g === 0 ? m.each : '+' + m.each + ' = ' + m.each * (g + 1)}</span></div>`)}</div><div class="ex-cap">${Array(m.groups).fill(m.each).join(' + ')} = ${m.groups * m.each}</div>`;
+    case 'mixed':
+      return `<div class="grp-run">${times(m.groups, () => `<div class="grp"><span class="grp-b">${bats(m.each, 'bat-b', 18)}</span><span class="run">${m.each}</span></div>`)}<span class="ex-plus">+</span><div class="grp ones"><span class="grp-b">${bats(m.extra, 'bat-y', 18)}</span><span class="run">${m.extra}</span></div></div><div class="ex-cap">(${Array(m.groups).fill(m.each).join(' + ')}) + ${m.extra} = ${m.groups * m.each} + ${m.extra} = ${m.groups * m.each + m.extra}</div>`;
+    case 'pair-pattern': {
+      const vals = m.seq.map(v => (v === null ? m.answer : v)), idx = m.seq.indexOf(null);
+      const syms = vals.map((v, i) => `<div class="ex-cell r${i % 2} ${i === idx ? 'ans' : ''}">${PAIR_SYM[v.split('-')[0]].icon(30)}<span class="tag t${i % 2}">${'AB'[i % 2]}</span></div>`).join('');
+      return `<div class="ex-lbl">Pola simbol (AB)</div><div class="ex-row">${syms}</div><div class="ex-lbl">Pola angka (${fmtStep(m.step)})</div>${numRowHTML(vals.map(v => +v.split('-')[1]), idx, fmtStep(m.step), 56, 22)}`;
+    }
+  }
+  return '';
+}
+
+/* =========================================================
+   9. SERET-LEPAS (pointer events) + KLIK-UNTUK-PASANG
+   ========================================================= */
+function slotHit(cx, cy) {
+  const s = Quiz.slot; if (!s || !s.isConnected) return null;
+  const r = s.getBoundingClientRect(), pad = 28 * (App.scale || 1);
+  return (cx >= r.left - pad && cx <= r.right + pad && cy >= r.top - pad && cy <= r.bottom + pad) ? s : null;
+}
+const Drag = {
+  st: null,
+  down(e, pid, from, srcEl) {
+    this.cancel();
+    const r = srcEl.getBoundingClientRect(), s = App.scale || 1;
+    this.st = { pid, from, srcEl, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: (e.clientX - r.left) / s, oy: (e.clientY - r.top) / s, active: false, ghost: null, over: false };
+    try { srcEl.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+  },
+  toStage(cx, cy) { const r = $('#stage').getBoundingClientRect(), s = App.scale || 1; return { x: (cx - r.left) / s, y: (cy - r.top) / s }; },
+  move(e) {
+    const st = this.st; if (!st || e.pointerId !== st.id) return;
+    if (!st.active) {
+      if (!st.pid || Math.hypot(e.clientX - st.sx, e.clientY - st.sy) < 7) return;
+      this.begin();
+    }
+    const p = this.toStage(e.clientX, e.clientY);
+    st.ghost.style.transform = `translate(${(p.x - st.ox).toFixed(1)}px,${(p.y - st.oy).toFixed(1)}px) rotate(-5deg) scale(1.06)`;
+    const over = !!slotHit(e.clientX, e.clientY);
+    if (over !== st.over) { st.over = over; if (Quiz.slot) Quiz.slot.classList.toggle('hover', over); }
+  },
+  begin() {
+    const st = this.st; st.active = true;
+    Quiz.selected = null; Quiz.sync();
+    const p = Quiz.piece(st.pid);
+    const g = document.createElement('div'); g.className = 'drag-ghost'; g.innerHTML = pieceVisual(p.v, Quiz.kind);
+    $('#drag-layer').appendChild(g); st.ghost = g;
+    st.srcEl.classList.add('drag-src');
+    if (Quiz.slot) Quiz.slot.classList.add('await');
+    SFX.pick();
+  },
+  up(e) {
+    const st = this.st; if (!st || e.pointerId !== st.id) return;
+    this.st = null;
+    const over = st.active && !!slotHit(e.clientX, e.clientY);
+    this.cleanup(st);
+    if (Quiz.phase !== 'play') return;
+    if (!st.active) { if (st.from === 'rack') Quiz.select(st.pid); else Quiz.activateSlot(); return; }
+    if (over) Quiz.place(st.pid);
+    else if (st.from === 'slot') Quiz.unplace();
+    else { SFX.back(); Quiz.sync(); }
+  },
+  cancelIf(e) { if (this.st && e.pointerId === this.st.id) this.cancel(); },
+  cancel() { const st = this.st; if (!st) return; this.st = null; this.cleanup(st); },
+  cleanup(st) {
+    if (st.ghost) st.ghost.remove();
+    st.srcEl.classList.remove('drag-src');
+    try { st.srcEl.releasePointerCapture(st.id); } catch (err) { /* abaikan */ }
+    if (Quiz.slot) { Quiz.slot.classList.remove('hover'); Quiz.slot.classList.toggle('await', !!Quiz.selected); }
+  }
+};
+
+/* =========================================================
+   10. PENGENDALI MISI
+   ========================================================= */
+const HINT = 'Seret komponen dari rak ke slot <b>?</b>, atau klik komponen lalu klik slot.';
+const PRAISE = ['Hebat sekali, insinyur!', 'Luar biasa! Logikamu tajam!', 'Keren! Mesin pabrik menyala terang!', 'Mantap! Robot makin lengkap!', 'Yeay! Kamu teliti sekali!'];
+const Quiz = {
+  cls: null, idx: 0, score: 0, results: [], pieces: [], placed: null, selected: null, phase: 'idle', readyAt: 0, m: null, kind: 'num', slot: null, el: {},
+  init() {
+    this.el = {
+      root: $('#screen-quiz'), cls: $('#q-cls'), prog: $('#q-prog'), progTxt: $('#q-progtxt'), score: $('#q-score'),
+      bot: $('#q-bot .bb'), title: $('#q-title'), text: $('#q-text'), hint: $('#q-hint'), machine: $('#q-machine'), rackRow: $('#q-rackrow')
+    };
+    this.el.root.addEventListener('pointerdown', e => this.onPointerDown(e));
+    this.el.root.addEventListener('click', e => this.onClick(e));
+  },
+  piece(pid) { return this.pieces.find(p => p.id === pid); },
+  start(clsId) {
+    App.go('quiz');
+    this.cls = clsId; this.idx = 0; this.score = 0; this.results = [];
+    const c = CLS(clsId); this.el.cls.textContent = `${c.name}, ${c.level}`;
+    this.render();
+  },
+  render() {
+    ScreenT.clearAll(); Drag.cancel(); Modal.close();
+    const m = this.m = CLS(this.cls).missions[this.idx];
+    this.kind = kindOf(m); this.placed = null; this.selected = null; this.phase = 'play';
+    this.readyAt = performance.now() + 250;
+    this.pieces = shuffle(m.options).map((v, i) => ({ id: 'p' + i, v }));
+    this.renderProgress(); this.renderScore(false);
+    this.el.title.textContent = `Misi ${this.idx + 1}: ${m.title}`;
+    this.el.text.innerHTML = m.prompt;
+    this.el.hint.innerHTML = HINT;
+    setMood(this.el.bot, 'neutral');
+    const mc = this.el.machine; mc.className = 'machine t-' + m.type; mc.innerHTML = machineHTML(m);
+    this.slot = $('.drop-slot', mc);
+    const rr = this.el.rackRow; rr.className = 'rack-row';
+    rr.innerHTML = `<div class="rack-tag">${IC.gear}Rak komponen</div>
+      <div class="rack">${this.pieces.map(p => `<span class="rack-cell"><button class="piece" type="button" draggable="false" data-pid="${p.id}" aria-label="Komponen ${valueName(p.v, this.kind)}">${pieceVisual(p.v, this.kind)}</button></span>`).join('')}</div>
+      <div class="rack-actions"><button class="btn ghost" type="button" data-q="clear" disabled>${IC.reset} Kosongkan slot</button><button class="btn yellow big" type="button" data-q="test" disabled>${IC.bolt} Uji Mesin!</button></div>`;
+    this.sync();
+  },
+  renderProgress() {
+    const n = CLS(this.cls).missions.length;
+    this.el.prog.innerHTML = times(n, i => {
+      const r = this.results[i];
+      const cls = r ? (r.ok ? 'ok' : 'bad') : (i === this.idx ? 'cur' : '');
+      const label = r ? (r.ok ? 'berhasil' : 'belum berhasil') : (i === this.idx ? 'sedang dikerjakan' : 'belum dikerjakan');
+      return `<span class="pdot ${cls}" role="img" aria-label="Misi ${i + 1} ${label}">${r ? (r.ok ? IC.check : IC.cross) : i + 1}</span>`;
+    });
+    this.el.progTxt.textContent = `Misi ${this.idx + 1} dari ${n}`;
+  },
+  renderScore(bump) {
+    this.el.score.textContent = this.score;
+    if (bump) restartAnim(this.el.score.parentElement, 'bump');
+  },
+  sync() {
+    $$('.piece', this.el.rackRow).forEach(b => {
+      const id = b.dataset.pid;
+      b.classList.toggle('selected', id === this.selected);
+      b.classList.toggle('in-slot', id === this.placed);
+      b.setAttribute('aria-pressed', id === this.selected ? 'true' : 'false');
+      b.tabIndex = id === this.placed ? -1 : 0;
+    });
+    const s = this.slot;
+    if (s) {
+      if (this.placed) {
+        const p = this.piece(this.placed);
+        s.classList.add('filled');
+        s.innerHTML = `<span class="slot-fill">${pieceVisual(p.v, this.kind)}</span>`;
+        s.setAttribute('aria-label', `Slot terisi ${valueName(p.v, this.kind)}. Klik untuk mengosongkan.`);
+      } else {
+        s.classList.remove('filled');
+        s.innerHTML = SLOT_EMPTY;
+        s.setAttribute('aria-label', 'Slot kosong');
+      }
+      s.classList.toggle('await', !!this.selected);
+    }
+    const t = $('[data-q="test"]', this.el.rackRow), c = $('[data-q="clear"]', this.el.rackRow);
+    if (t) t.disabled = !this.placed || this.phase !== 'play';
+    if (c) c.disabled = !this.placed || this.phase !== 'play';
+    if (this.phase === 'play') { const st = $('.m-status', this.el.machine); if (st) st.textContent = this.placed ? 'Komponen terpasang' : 'Menunggu komponen'; }
+  },
+  onPointerDown(e) {
+    if (this.phase !== 'play' || performance.now() < this.readyAt) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const piece = e.target.closest('.piece');
+    if (piece && !piece.classList.contains('in-slot')) { Drag.down(e, piece.dataset.pid, 'rack', piece); return; }
+    const slot = e.target.closest('.drop-slot');
+    if (slot) Drag.down(e, this.placed, 'slot', slot);
+  },
+  onClick(e) {
+    const piece = e.target.closest('.piece'), slot = e.target.closest('.drop-slot');
+    if (piece || slot) {
+      if (e.detail !== 0 || this.phase !== 'play') return; // klik mouse/sentuh sudah ditangani pointer; ini untuk keyboard
+      if (piece) this.select(piece.dataset.pid); else this.activateSlot();
+      return;
+    }
+    const q = e.target.closest('[data-q]'); if (!q || q.disabled) return;
+    switch (q.dataset.q) {
+      case 'test': this.test(); break;
+      case 'clear': this.unplace(); break;
+      case 'next': SFX.click(); this.next(); break;
+      case 'diag': { const r = this.results[this.idx]; if (r && !r.ok) { SFX.click(); this.openDiag(r.chosen); } break; }
+      case 'home': this.askHome(); break;
+    }
+  },
+  select(pid) {
+    if (this.phase !== 'play' || pid === this.placed) return;
+    this.selected = this.selected === pid ? null : pid;
+    SFX.click(); this.sync();
+    this.el.hint.innerHTML = this.selected ? 'Bagus! Sekarang klik slot <b>?</b> di mesin untuk memasangnya.' : HINT;
+  },
+  activateSlot() {
+    if (this.phase !== 'play') return;
+    if (this.selected) this.place(this.selected);
+    else if (this.placed) this.unplace();
+    else { SFX.click(); this.el.hint.innerHTML = 'Pilih dulu satu komponen di <b>rak komponen</b>, lalu klik slot ini.'; restartAnim(this.slot, 'nudge'); }
+  },
+  place(pid) {
+    if (this.phase !== 'play' || !this.piece(pid)) return;
+    this.placed = pid; this.selected = null;
+    SFX.pop(); this.sync(); restartAnim(this.slot, 'snap');
+    this.el.hint.innerHTML = 'Komponen terpasang! Periksa lagi, lalu tekan <b>Uji Mesin!</b> Mau ganti? Pasang komponen lain ke slot.';
+  },
+  unplace() {
+    if (this.phase !== 'play' || !this.placed) return;
+    this.placed = null; SFX.back(); this.sync(); this.el.hint.innerHTML = HINT;
+  },
+  test() {
+    if (this.phase !== 'play' || !this.placed) return;
+    this.phase = 'checking'; Drag.cancel();
+    const m = this.m, p = this.piece(this.placed), ok = p.v === m.answer;
+    this.results[this.idx] = { ok, chosen: p.v };
+    if (ok) this.score += 20;
+    this.selected = null;
+    this.el.rackRow.classList.add('locked'); this.sync();
+    const mc = this.el.machine; $('.m-status', mc).textContent = 'Menguji mesin…'; restartAnim(mc, 'testing');
+    SFX.click();
+    const tok = App.nav;
+    ScreenT.set(() => { if (App.nav !== tok) return; mc.classList.remove('testing'); if (ok) this.onCorrect(); else this.onWrong(p.v); }, 650);
+  },
+  isLast() { return this.idx >= CLS(this.cls).missions.length - 1; },
+  onCorrect() {
+    const m = this.m, mc = this.el.machine;
+    this.phase = 'result';
+    this.slot.classList.add('ok'); mc.classList.add('run', 'ok'); $('.m-status', mc).textContent = 'Mesin menyala!';
+    SFX.correct(); setMood(this.el.bot, 'happy');
+    this.el.title.textContent = `Misi ${this.idx + 1} berhasil!`;
+    this.el.text.innerHTML = PRAISE[rnd(PRAISE.length)];
+    this.el.hint.innerHTML = '';
+    machineResult(m, mc, m.answer, true);
+    this.renderProgress(); this.renderScore(true);
+    const rr = this.el.rackRow; rr.className = 'rack-row result';
+    rr.innerHTML = `<div class="success-bar"><span class="sb-ico">${IC.check}</span><div class="sb-txt"><b>Benar! Mesin menyala, +20 poin</b><span>${m.note}</span></div><button class="btn green big" type="button" data-q="next">${this.isLast() ? 'Lihat Hasil Akhir →' : 'Lanjut Misi Berikutnya →'}</button></div>`;
+  },
+  onWrong(v) {
+    const m = this.m, mc = this.el.machine;
+    this.phase = 'result';
+    this.slot.classList.add('bad'); mc.classList.add('err'); $('.m-status', mc).textContent = 'Mesin belum menyala';
+    SFX.wrong(); setMood(this.el.bot, 'think');
+    this.el.title.textContent = 'Hmm, mesinnya belum menyala…';
+    this.el.text.innerHTML = 'Tidak apa-apa! Ayo periksa bersama di Panel Diagnosis Bip-Bot.';
+    this.el.hint.innerHTML = '';
+    machineResult(m, mc, v, false);
+    this.renderProgress();
+    const rr = this.el.rackRow; rr.className = 'rack-row result';
+    rr.innerHTML = `<div class="wait-bar">${IC.bulb}<span>Bip-Bot sedang memeriksa mesin…</span><button class="btn purple" type="button" data-q="diag">Buka Panel Diagnosis</button></div>`;
+    const tok = App.nav;
+    ScreenT.set(() => { if (App.nav === tok && this.phase === 'result') this.openDiag(v); }, 900);
+  },
+  openDiag(v) {
+    if (Modal.isOpen()) return;
+    const m = this.m, k = this.kind;
+    Modal.open(`<div class="modal diag" role="dialog" aria-modal="true" aria-labelledby="diag-title">
+      <div class="diag-head"><div class="diag-bot">${bipbot('think')}</div><div><h2 id="diag-title">Panel Diagnosis Bip-Bot</h2><p>Tidak apa-apa salah. Insinyur hebat juga memeriksa mesinnya dulu!</p></div></div>
+      <div class="diag-grid">
+        <div class="diag-left">
+          <section class="dcard bad"><h3><i>1</i>Apa yang salah</h3><div class="dc-body"><div class="dpiece">${pieceVisual(v, k)}</div><p class="dc-text">Kamu memasang <b>${valueName(v, k)}</b>. ${m.why[v]}</p></div></section>
+          <section class="dcard good"><h3><i>2</i>Jawaban yang tepat</h3><div class="dc-body"><div class="dpiece">${pieceVisual(m.answer, k)}</div><p class="dc-text">Seharusnya <b>${valueName(m.answer, k)}</b>. ${m.note}</p></div></section>
+        </div>
+        <section class="dcard why"><h3><i>3</i>Mengapa begitu?</h3><div class="ex-visual">${explainHTML(m)}</div><ol class="steps">${m.steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol></section>
+      </div>
+      <div class="diag-foot"><span class="note">${this.isLast() ? 'Jawaban misi ini tetap dihitung salah. Cara ini bisa kamu pakai saat mengulang misi!' : 'Jawaban misi ini tetap dihitung salah. Pakai cara ini di misi berikutnya!'}</span><button class="btn green big" type="button" data-q="next" data-autofocus>${this.isLast() ? 'Paham, Lihat Hasil Akhir →' : 'Paham, Lanjut Misi Berikutnya →'}</button></div>
+    </div>`);
+  },
+  next() {
+    if (this.phase !== 'result') return;
+    Modal.close();
+    if (this.isLast()) { this.phase = 'done'; Final.show(); } else { this.idx++; this.render(); }
+  },
+  askHome() {
+    if (this.phase === 'checking') return;
+    if (!this.results.length && !this.placed) { SFX.click(); App.home(); return; }
+    SFX.click();
+    Modal.open(`<div class="modal confirm" role="dialog" aria-modal="true" aria-labelledby="cf-title"><div class="cf-bot">${bipbot('think')}</div><h2 id="cf-title">Keluar dari Misi Pabrik?</h2><p>Progres misi ${CLS(this.cls).name} akan hilang. Kamu bisa mengulanginya dari awal nanti.</p><div class="cf-btns"><button class="btn ghost" type="button" data-modal="close" data-autofocus>Tetap main</button><button class="btn" type="button" data-modal="home">${IC.home} Ya, ke beranda</button></div></div>`);
+  }
+};
+
+/* =========================================================
+   11. LAYAR APRESIASI AKHIR
+   ========================================================= */
+const TITLES = [
+  { t: 'Calon Insinyur Pemberani', m: 'Setiap insinyur hebat belajar dari percobaan. Buka ulang materi di Lab, lalu coba misinya lagi!' },
+  { t: 'Asisten Insinyur Pemberani', m: 'Kamu sudah mulai menguasainya! Buka ulang materi di Lab untuk meraih lebih banyak bintang.' },
+  { t: 'Asisten Insinyur Rajin', m: 'Kerja bagus! Sedikit latihan lagi, kamu pasti makin hebat.' },
+  { t: 'Insinyur Robot Cerdas', m: 'Hebat! Robot utama berhasil dirakit. Ayo kejar bintang penuh!' },
+  { t: 'Insinyur Robot Hebat', m: 'Luar biasa, hampir sempurna! Satu langkah lagi menuju Master Insinyur.' },
+  { t: 'Master Insinyur Robot', m: 'Sempurna! Semua mesin menyala dan robot utama siap beraksi!' }
+];
+const Final = {
+  show() {
+    App.go('final');
+    const c = CLS(Quiz.cls), n = c.missions.length, res = Quiz.results;
+    const correct = res.filter(r => r && r.ok).length, score = Quiz.score;
+    const stars = correct === n ? 3 : correct >= 3 ? 2 : 1;
+    const T = TITLES[Math.min(correct, TITLES.length - 1)];
+    Best.save(c.id, stars);
+    const el = $('#screen-final');
+    el.innerHTML = `
+      <div class="final-bg"><div class="rays"></div></div>
+      <div class="final-wrap">
+        <div class="final-robot">${roboUtama()}<div class="robo-tag">Robot Utama ${c.name} selesai dirakit!</div></div>
+        <div class="final-card">
+          <span class="fc-kicker">Laporan Insinyur, ${c.name}</span>
+          <h2 class="fc-title">Misi Pabrik selesai!</h2>
+          <div class="fc-stars" role="img" aria-label="${stars} dari 3 bintang">${times(3, i => `<span class="st ${i < stars ? 'will' : ''}">${IC.star}</span>`)}</div>
+          <div class="fc-stats"><div class="stat"><small>Misi berhasil</small><b>${correct} <em>dari ${n} misi</em></b></div><div class="stat"><small>Skor total</small><b>${score} <em>dari ${n * 20}</em></b></div></div>
+          <div class="fc-gelar"><span class="medal">${IC.star}</span><div><small>Gelar insinyur robot</small><b>${T.t}</b></div></div>
+          <p class="fc-msg">${T.m}</p>
+          <div class="fc-recap">${times(n, i => { const r = res[i]; return `<span class="rc ${r && r.ok ? 'ok' : 'bad'}">${r && r.ok ? IC.check : IC.cross}Misi ${i + 1}</span>`; })}</div>
+          <div class="fc-btns"><button class="btn yellow" type="button" data-f="retry">${IC.reset} Ulangi Misi</button><button class="btn purple" type="button" data-f="lab">${IC.book} Buka Ulang Materi</button><button class="btn ghost" type="button" data-f="home">${IC.grid} Pilih Kelas Lain</button></div>
+        </div>
+      </div>`;
+    Confetti.burst(el);
+    ScreenT.set(() => SFX.fanfare(), 250);
+    $$('.fc-stars .st.will', el).forEach((s, i) => ScreenT.set(() => { s.classList.add('on'); SFX.ding(i); }, 1350 + i * 420));
+  }
+};
+
+/* =========================================================
+   12. INISIALISASI
+   ========================================================= */
+function init() {
+  $('#gearPath').setAttribute('d', gearPath(10, 46, 36, 13));
+  Best.load();
+  $$('[data-bipbot]').forEach(el => { el.innerHTML = bipbot(el.dataset.bipbot, el.dataset.wave ? 'wave' : ''); });
+  Home.init(); Lab.init(); Quiz.init();
+
+  const sb = $('#sound-btn');
+  const paintSound = () => {
+    sb.innerHTML = (SFX.on ? IC.soundOn : IC.soundOff) + `<span>SFX ${SFX.on ? 'On' : 'Off'}</span>`;
+    sb.classList.toggle('off', !SFX.on);
+    sb.setAttribute('aria-pressed', SFX.on ? 'true' : 'false');
+    sb.setAttribute('aria-label', SFX.on ? 'Matikan efek suara' : 'Nyalakan efek suara');
+  };
+  sb.addEventListener('click', () => { SFX.set(!SFX.on); paintSound(); SFX.click(); });
+  paintSound();
+
+  window.addEventListener('pointermove', e => Drag.move(e));
+  window.addEventListener('pointerup', e => Drag.up(e));
+  window.addEventListener('pointercancel', e => Drag.cancelIf(e));
+  window.addEventListener('blur', () => Drag.cancel());
+  window.addEventListener('resize', fit);
+  fit();
+  const unlock = () => SFX.unlock();
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+
+  $('#modal-layer').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.q === 'next') { SFX.click(); Quiz.next(); return; }
+    if (b.dataset.modal === 'close') { SFX.click(); Modal.close(); return; }
+    if (b.dataset.modal === 'home') { SFX.click(); App.home(); }
+  });
+  $('#screen-final').addEventListener('click', e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    SFX.click();
+    const cls = Quiz.cls;
+    if (b.dataset.f === 'retry') Quiz.start(cls);
+    else if (b.dataset.f === 'lab') Lab.open(cls);
+    else App.home();
+  });
+
+  const errs = validateData();
+  if (errs.length) console.error('[RoboCraft] Data misi bermasalah:', errs);
+  else console.info('[RoboCraft] 15 misi tervalidasi: kunci jawaban, opsi, dan penjelasan konsisten.');
+  window.RoboCraft = { App, Quiz, Lab, Final, CLASSES, validateData, SFX };
+}
+init();
+</script>
+</body>
+</html>
